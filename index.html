@@ -106,13 +106,14 @@ select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--lin
 <div class="wrap" id="app"></div>
 <div id="ov"></div>
 <script>
-const VERSION = "0.3.0";
+const VERSION = "0.3.1";
 // ---------------- contenus : fichiers JSON chargés une fois, gardés dans le téléphone (IndexedDB), jamais en ligne
 let DBH;
 function idb(){ return new Promise((ok, ko) => { const r = indexedDB.open("coreradio", 1);
   r.onupgradeneeded = () => r.result.createObjectStore("packs", {keyPath:"chapitre"});
   r.onsuccess = () => { DBH = r.result; ok() }; r.onerror = () => ko(r.error) }) }
 function packsAll(){ return new Promise((ok, ko) => { const t = DBH.transaction("packs").objectStore("packs").getAll(); t.onsuccess = () => ok(t.result); t.onerror = () => ko(t.error) }) }
+function packDel(k){ return new Promise((ok, ko) => { const t = DBH.transaction("packs", "readwrite"); t.objectStore("packs").delete(k); t.oncomplete = ok; t.onerror = () => ko(t.error) }) }
 function packPut(p){ return new Promise((ok, ko) => { const t = DBH.transaction("packs", "readwrite"); t.objectStore("packs").put(p); t.oncomplete = ok; t.onerror = () => ko(t.error) }) }
 function merge(packs){
   const D = {parts:[], cards:[]}, FIGS = {}, ARB = {}, SCEN = {}, ENT = {};
@@ -136,15 +137,25 @@ PF.onchange = async () => { const f = PF.files[0]; if(!f) return; let d;
 async function boot(){
   document.body.appendChild(PF);
   try{ await idb() }catch(e){ document.getElementById("app").innerHTML = "<p>Stockage indisponible sur ce navigateur.</p>"; return }
-  const packs = await packsAll();
+  let packs = await packsAll();
+  // contenus d'une ancienne version (sans cartes) : retirés, l'utilisateur recharge le nouveau fichier
+  const old = packs.filter(p => !Array.isArray(p.cards));
+  for(const p of old) await packDel(p.chapitre);
+  packs = packs.filter(p => Array.isArray(p.cards));
   if(!packs.length){
     document.getElementById("app").innerHTML = `<header><h1>Core Radio</h1><div class="stats"></div></header><div class="load"><b style="font-size:18px">Aucun contenu chargé</b>
+      ${old.length ? `<p style="color:#99232a"><b>Le contenu déjà chargé vient d'une ancienne version et a été retiré.</b> Rechargez le nouveau fichier.</p>` : ""}
       <p>Choisissez le fichier de contenu (par exemple <b>pack_tete_cou.json</b>). Il reste stocké sur ce téléphone et fonctionne hors ligne.</p>
       <button class="big" id="lp">Charger un contenu</button></div><p class="note" style="text-align:center">Core Radio v${VERSION}</p>`;
     document.getElementById("lp").onclick = window.PICKPACK; return;
   }
-  const m = merge(packs); START(m.D, m.FIGS, m.ARB, m.SCEN, m.ENT);
+  try{ const m = merge(packs); START(m.D, m.FIGS, m.ARB, m.SCEN, m.ENT) }
+  catch(e){ // jamais d'écran blanc : on montre l'erreur et on propose de recharger le contenu
+    document.getElementById("app").innerHTML = `<header><h1>Core Radio</h1><div class="stats"></div></header><div class="load"><b>Le contenu n'a pas pu s'ouvrir.</b>
+      <p class="note">${String(e && e.message || e).replace(/</g,"&lt;")}</p><button class="big" id="lp">Recharger un contenu</button></div><p class="note" style="text-align:center">Core Radio v${VERSION}</p>`;
+    document.getElementById("lp").onclick = window.PICKPACK }
 }
+window.addEventListener("error", e => { const a = document.getElementById("app"); if(a && !a.innerHTML.trim()) a.innerHTML = `<div class="load"><b>Erreur</b><p class="note">${String(e.message).replace(/</g,"&lt;")}</p><button class="big" onclick="window.PICKPACK()">Recharger un contenu</button></div>` });
 </script>
 <script>
 function START(DATA, FIGS, ARB, SCEN, ENT){

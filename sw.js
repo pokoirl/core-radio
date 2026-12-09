@@ -1,5 +1,5 @@
 // Core Radio offline copy. Bump CACHE on every update so phones fetch the new version.
-const CACHE = "coreradio-v0.3.0";
+const CACHE = "coreradio-v0.3.1";
 const FILES = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
