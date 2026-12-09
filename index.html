@@ -3,365 +3,647 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#111418">
+<meta name="theme-color" content="#14213d">
 <title>Core Radio</title>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <style>
-:root{--bg:#111418;--card:#1b2027;--card2:#232a33;--txt:#e8ecf1;--mut:#9aa6b2;--acc:#5aa9ff;--red:#e0524f;--blue:#3d7fe0;--ok:#3fae6a;--warn:#e3a23b;--line:#2e3742}
-*{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:10px 14px}
-header h1{font-size:17px;margin:0;flex:1}
-header button{background:none;border:0;color:var(--acc);font-size:15px;padding:6px}
-main{padding:14px;max-width:760px;margin:0 auto 90px}
-.card{background:var(--card);border-radius:12px;padding:14px;margin:0 0 12px}
-.tag{display:inline-block;font-size:12px;color:var(--mut);background:var(--card2);border-radius:6px;padding:2px 8px;margin:0 6px 8px 0}
-.big{font-size:21px;font-weight:600;margin:4px 0 8px}
-.q{font-weight:600;margin:10px 0 6px}
-.mut{color:var(--mut)}
-.small{font-size:14px}
-ul{margin:6px 0 6px 20px;padding:0}
-li{margin:3px 0}
-button.b{display:block;width:100%;border:0;border-radius:10px;padding:13px;font-size:16px;font-weight:600;margin:8px 0;background:var(--card2);color:var(--txt)}
-button.b.acc{background:var(--acc);color:#071321}
-.row{display:flex;gap:10px}
-.row>*{flex:1}
-button.red{background:var(--red)!important;color:#fff!important}
-button.blue{background:var(--blue)!important;color:#fff!important}
-.opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card2);color:var(--txt);border-radius:10px;padding:11px 12px;margin:7px 0;font-size:15px}
-.opt.good{border-color:var(--ok);background:#173524}
-.opt.bad{border-color:var(--red);background:#3a1a1a}
-.opt:disabled{opacity:1}
-.figs{display:flex;gap:6px;margin:10px 0 4px}
-.figs img{flex:1;min-width:0;width:100%;height:auto;border-radius:6px;background:#000;object-fit:contain;max-height:46vh}
-.leg{font-size:13px;color:var(--mut);margin:2px 0 6px}
-table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
-th,td{border-bottom:1px solid var(--line);padding:7px 5px;vertical-align:top;text-align:left}
-th{color:var(--mut);font-weight:600}
-.step{border-left:3px solid var(--acc);padding:4px 0 4px 10px;margin:8px 0}
-.ans{color:#cfe3ff}
-.bar{height:6px;background:var(--card2);border-radius:4px;overflow:hidden;margin:4px 0 2px}
-.bar>i{display:block;height:100%;background:var(--acc)}
-.lock{color:var(--warn)}
-.list a{display:block;padding:11px 4px;border-bottom:1px solid var(--line);color:var(--txt);text-decoration:none}
-.list a small{color:var(--mut)}
-#ov{position:fixed;inset:0;background:#000;z-index:20;overflow:auto;display:none}
-#ov img{display:block;width:100%;height:auto;margin:0 0 6px}
-#ov .x{position:fixed;top:8px;right:10px;background:#0009;color:#fff;border:0;border-radius:8px;padding:8px 12px;font-size:16px}
-#modal{position:fixed;inset:0;background:var(--bg);z-index:15;overflow:auto;display:none}
-.prog{font-size:13px;color:var(--mut)}
-input[type=number]{width:80px;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card2);color:var(--txt);font-size:16px}
-label.sw{display:flex;align-items:center;gap:10px;margin:10px 0}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--card2);padding:10px 16px;border-radius:10px;z-index:30;display:none}
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1d2433;--mute:#6b7488;--acc:#e91e63;--ok:#2e9d5b;--bad:#d64045;--line:#e3e6ee;--hi:#14213d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.wrap{max-width:760px;margin:0 auto;padding:12px 14px 40px}
+header{display:flex;align-items:center;justify-content:space-between;padding:6px 2px 12px}
+header h1{font-size:19px;margin:0}
+.stats{display:flex;gap:12px;font-weight:600}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:14px}
+.big{display:block;width:100%;background:var(--hi);color:#fff;border-radius:14px;padding:15px;font-weight:700;font-size:17px;margin:4px 0 18px}
+.big small{display:block;font-weight:400;opacity:.8;font-size:13px}
+h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:18px 2px 8px}
+.unit{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:7px}
+.unit .t{flex:1}
+.unit .t b{display:block;font-size:15px}
+.unit .t span{font-size:12.5px;color:var(--mute)}
+.bar{height:6px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--ok)}
+.ring{width:38px;text-align:right;font-weight:700;font-size:14px;color:var(--mute)}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.top .x{font-size:22px;padding:2px 8px;color:var(--mute)}
+.prog{flex:1;height:10px;background:var(--line);border-radius:9px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.q{font-size:17px;font-weight:700;margin:4px 2px 8px;min-height:24px}
+.fig{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;touch-action:pan-y pinch-zoom}
+.fig svg{display:block;width:100%;height:auto;max-height:58vh}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.opt{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 10px;font-size:15px;text-align:left;min-height:54px}
+.opt.ok{border-color:var(--ok);background:#e7f6ed}
+.opt.bad{border-color:var(--bad);background:#fbe9ea}
+.opt .k{display:inline-block;width:22px;height:22px;border-radius:50%;color:#fff;text-align:center;font-weight:700;font-size:13px;line-height:22px;margin-right:6px}
+.fb{margin-top:10px;padding:11px 12px;border-radius:12px;font-weight:600;display:none}
+.fb.ok{display:block;background:#e7f6ed;color:#1d6b3d}
+.fb.bad{display:block;background:#fbe9ea;color:#99232a}
+.next{margin-top:10px}
+.end{text-align:center;padding:30px 10px}
+.end .score{font-size:46px;font-weight:800;margin:8px 0}
+.end p{color:var(--mute)}
+.pulse{animation:pl 1.1s ease-in-out infinite}
+@keyframes pl{0%,100%{opacity:1}50%{opacity:.45}}
+.tabs{display:flex;gap:6px;margin:0 0 6px}
+.tabs button{flex:1;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;font-size:14px}
+.tabs button.on{background:var(--hi);color:#fff;border-color:var(--hi)}
+.ans{display:flex;gap:8px;margin-top:10px}
+.ans input{flex:1;font:inherit;font-size:17px;padding:13px 12px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+.ans input:focus{outline:none;border-color:var(--hi)}
+.ans button{background:var(--hi);color:#fff;border-radius:12px;padding:0 16px;font-weight:700}
+.row2{display:flex;gap:8px;margin-top:8px}.row2 button{flex:1;border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px;font-weight:600}
+.typed{margin-top:6px;font-size:14px;color:var(--mute)}
+.hint{font-size:13px;color:var(--mute);margin:2px 2px 6px}
+.fig svg{max-height:44vh}
+.note{font-size:12.5px;color:var(--mute);margin:14px 2px}
+.ringbox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.ringbox .row{display:flex;justify-content:space-between;align-items:baseline}
+.ringbox .pc{font-size:30px;font-weight:800}
+.ringbox .lbl{color:var(--mute);font-size:13px}
+.mbar{height:12px;background:var(--line);border-radius:9px;overflow:hidden;margin:8px 0 6px;display:flex}
+.mbar i{display:block;height:100%}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--mute)}
+.legend b{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.learn{background:#fff7e6;border:1px solid #ffd27a;border-radius:12px;padding:12px;margin-top:10px;font-weight:700;font-size:17px}
+.learn small{display:block;font-weight:400;font-size:13px;color:var(--mute);margin-top:3px}
+select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:#fff}
+.set{display:flex;align-items:center;justify-content:space-between;margin:10px 2px;font-size:14px}
+.vac{background:#fff8e7;border-color:#f3dc9c}
+.tag{font-size:11px;font-weight:700;color:#fff;border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:2px}
+.course{font-size:12px;color:var(--mute);margin:2px 2px 0;text-transform:uppercase;letter-spacing:.04em}
+.fig img{display:block;width:100%;height:auto;max-height:44vh;object-fit:contain;background:#000}
+.ans textarea{flex:1;font:inherit;font-size:17px;padding:11px 12px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);resize:vertical}
+.ans textarea:focus{outline:none;border-color:var(--hi)}
+.fb.show{display:block;background:#eef2fb;color:var(--ink)}
+.items{margin:8px 0 0;padding:0;list-style:none;font-weight:500}.items li{padding:3px 0}.items .hit{color:#1d6b3d}.items .miss{color:#99232a}
+.q{font-size:18px}
+.ans input{min-width:0}
+
+.figs{display:flex;gap:4px;background:#000;cursor:zoom-in}
+.figs img{flex:1;min-width:0;max-height:50vh}
+.case{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0 10px;font-size:15px}
+.step{border-left:3px solid var(--hi);padding:2px 0 2px 10px;margin:10px 0}
+.sq{font-weight:700;margin:2px 0 6px}
+.copt{display:block;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:11px 12px;margin:6px 0;font-size:15px}
+.copt.ok{border-color:var(--ok);background:#e7f6ed}
+.copt.bad{border-color:var(--bad);background:#fbe9ea}
+.copt:disabled{color:var(--ink);opacity:1}
+.more{font-weight:500;margin-top:8px;color:var(--ink)}
+.more.leg{font-size:13px;color:var(--mute)}
+#ov{position:fixed;inset:0;background:#000;z-index:50;overflow:auto;display:none}
+#ov img{display:block;width:100%;height:auto;margin:0 0 4px}
+#ov .ovx{position:fixed;top:10px;right:10px;background:#000a;color:#fff;border-radius:10px;padding:8px 14px;font-weight:700}
+.load{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:20px}
 </style>
+
 </head>
 <body>
-<header><h1 id="title">Core Radio</h1><button id="hbtn" hidden>Accueil</button></header>
-<main id="main"></main>
-<div id="modal"></div>
-<div id="ov"><button class="x" onclick="closeOv()">Fermer</button><div id="ovc"></div></div>
-<div class="toast" id="toast"></div>
-<input type="file" id="file" accept=".json,application/json" hidden>
+<div class="wrap" id="app"></div>
+<div id="ov"></div>
 <script>
-const VERSION = '0.1.1';
-const NOUVEAUTES = ['Nom de l\'app : Core Radio (couvrira tout le livre).', 'Première version : Tête et cou — Sinus, fosses nasales et base du crâne antérieure.'];
-const TIER_NOMS = {1:'Niveau 1 — Reconnaître et situer', 2:'Niveau 2 — Images et démarches', 3:'Niveau 3 — Pièges et différentiels'};
-const TYPE_NOMS = {identite:"Carte d'identité", dm1:'Démarche — 1re question', dm:'Démarche complète', cas:'Cas', paire:'Paire piège', diff:'Différentiel'};
-
-/* ---------- stockage (IndexedDB) ---------- */
-let db;
-function openDB(){return new Promise((ok,ko)=>{const r=indexedDB.open('coreradio',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('packs',{keyPath:'chapitre'});d.createObjectStore('kv')};r.onsuccess=()=>{db=r.result;ok()};r.onerror=()=>ko(r.error)})}
-function tx(store,mode,fn){return new Promise((ok,ko)=>{const t=db.transaction(store,mode);const s=t.objectStore(store);const r=fn(s);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>ko(t.error)})}
-const kvGet=k=>tx('kv','readonly',s=>s.get(k));
-const kvSet=(k,v)=>tx('kv','readwrite',s=>s.put(v,k));
-const packsAll=()=>tx('packs','readonly',s=>s.getAll());
-const packPut=p=>tx('packs','readwrite',s=>s.put(p));
-const packDel=k=>tx('packs','readwrite',s=>s.delete(k));
-
-/* ---------- état ---------- */
-let PACKS=[], ITEMS=[], BYID={}, ENT={}, FIG={}, ARB={}, SRS={}, META={};
-const DEF_META={unlocked:{2:false,3:false},newPerDay:10,newDay:-1,newDone:0,offDay:-1,vac:{on:false,size:15},seenVersion:''};
-function today(){const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*60000)/86400000)}
-function save(){return Promise.all([kvSet('srs',SRS),kvSet('meta',META)])}
-
-async function load(){
-  await openDB();
-  SRS=(await kvGet('srs'))||{};
-  META=Object.assign({},DEF_META,(await kvGet('meta'))||{});
-  PACKS=(await packsAll()).sort((a,b)=>a.ordre-b.ordre);
-  index();
+const VERSION = "0.3.0";
+// ---------------- contenus : fichiers JSON chargés une fois, gardés dans le téléphone (IndexedDB), jamais en ligne
+let DBH;
+function idb(){ return new Promise((ok, ko) => { const r = indexedDB.open("coreradio", 1);
+  r.onupgradeneeded = () => r.result.createObjectStore("packs", {keyPath:"chapitre"});
+  r.onsuccess = () => { DBH = r.result; ok() }; r.onerror = () => ko(r.error) }) }
+function packsAll(){ return new Promise((ok, ko) => { const t = DBH.transaction("packs").objectStore("packs").getAll(); t.onsuccess = () => ok(t.result); t.onerror = () => ko(t.error) }) }
+function packPut(p){ return new Promise((ok, ko) => { const t = DBH.transaction("packs", "readwrite"); t.objectStore("packs").put(p); t.oncomplete = ok; t.onerror = () => ko(t.error) }) }
+function merge(packs){
+  const D = {parts:[], cards:[]}, FIGS = {}, ARB = {}, SCEN = {}, ENT = {};
+  packs.sort((a,b) => a.ordre - b.ordre).forEach(p => {
+    const ns = x => p.chapitre + "/" + x;
+    p.sections.forEach(s => D.parts.push({p:s.id, title:s.titre, ch:p.chapitre, chTitle:p.titre}));
+    Object.entries(p.figures).forEach(([k,f]) => FIGS[ns(k)] = f);
+    (p.entites||[]).forEach(e => ENT[ns(e.id)] = e.nom);
+    (p.arbres||[]).forEach(a => { const n = {}; Object.entries(a.noeuds).forEach(([k,v]) => n[k] = {q:v.q, options:v.options.map(o => o.leaf ? {l:o.l, leaf:ns(o.leaf)} : o)}); ARB[ns(a.id)] = {titre:a.titre, noeuds:n} });
+    (p.scenarios||[]).forEach(s => SCEN[ns(s.id)] = {...s, arbre:ns(s.arbre), fig:s.fig ? ns(s.fig) : null});
+    p.cards.forEach(c => D.cards.push({...c, fig:c.fig ? ns(c.fig) : null, scen:c.scen ? ns(c.scen) : undefined}));
+  });
+  return {D, FIGS, ARB, SCEN, ENT};
 }
-function index(){
-  ITEMS=[];BYID={};ENT={};FIG={};ARB={};
-  for(const p of PACKS){
-    const secOrd={};p.sections.forEach((s,i)=>secOrd[s.id]=i);
-    for(const [k,f] of Object.entries(p.figures))FIG[p.chapitre+'/'+k]=f;
-    const fk=k=>p.chapitre+'/'+k;
-    p.entites.forEach(e=>{ENT[e.id]=Object.assign({},e,{chap:p.chapitre,figs:(e.fig||[]).map(fk)})});
-    p.arbres.forEach(a=>ARB[a.id]=a);
-    let n=0;const add=(id,type,tier,sec,ref)=>{const it={id,type,tier,chap:p.chapitre,ord:p.ordre,sec:secOrd[sec]??0,n:n++,ref,pack:p};ITEMS.push(it);BYID[id]=it};
-    for(const s of p.sections){
-      p.entites.filter(e=>e.section===s.id).forEach(e=>add('id:'+e.id,'identite',1,s.id,e));
-      p.scenarios.filter(x=>ARB[x.arbre]&&ARB[x.arbre].section===s.id).forEach(x=>add('dm1:'+x.id,'dm1',1,s.id,x));
-      p.cas.forEach(c=>{const e=Object.values(ENT).find(e=>e.figs.includes(fk(c.fig)));if((e?e.section:p.sections[0].id)===s.id)add('cas:'+c.id,'cas',2,s.id,c)});
-      p.scenarios.filter(x=>ARB[x.arbre]&&ARB[x.arbre].section===s.id).forEach(x=>add('dm:'+x.id,'dm',2,s.id,x));
-      p.paires.forEach(x=>{if(ENT[x.a]&&ENT[x.a].section===s.id)add('pa:'+x.id,'paire',3,s.id,x)});
-      p.differentiels.filter(x=>x.section===s.id).forEach(x=>add('df:'+x.id,'diff',3,s.id,x));
+const PF = document.createElement("input"); PF.type = "file"; PF.accept = ".json,application/json"; PF.style.display = "none";
+window.PICKPACK = () => { PF.value = ""; PF.click() };
+PF.onchange = async () => { const f = PF.files[0]; if(!f) return; let d;
+  try{ d = JSON.parse(await f.text()) }catch(e){ return alert("Fichier illisible.") }
+  if(!d || !d.chapitre || !d.cards) return alert("Ce n'est pas un contenu Core Radio.");
+  await packPut(d); location.reload() };
+async function boot(){
+  document.body.appendChild(PF);
+  try{ await idb() }catch(e){ document.getElementById("app").innerHTML = "<p>Stockage indisponible sur ce navigateur.</p>"; return }
+  const packs = await packsAll();
+  if(!packs.length){
+    document.getElementById("app").innerHTML = `<header><h1>Core Radio</h1><div class="stats"></div></header><div class="load"><b style="font-size:18px">Aucun contenu chargé</b>
+      <p>Choisissez le fichier de contenu (par exemple <b>pack_tete_cou.json</b>). Il reste stocké sur ce téléphone et fonctionne hors ligne.</p>
+      <button class="big" id="lp">Charger un contenu</button></div><p class="note" style="text-align:center">Core Radio v${VERSION}</p>`;
+    document.getElementById("lp").onclick = window.PICKPACK; return;
+  }
+  const m = merge(packs); START(m.D, m.FIGS, m.ARB, m.SCEN, m.ENT);
+}
+</script>
+<script>
+function START(DATA, FIGS, ARB, SCEN, ENT){
+// ---------------- typed-answer checker (offline, rule-based, French)
+// t: any one key phrase fully present (typos, accents, plurals, word order and extra words tolerated; negation and opposites checked)
+// l: each item = any of its key phrases present anywhere in the answer, in any order; right when >= need items
+// n: all numbers of one alternative present; units optional
+const GR = (() => {
+  const STOP = new Set("le la les l de du des d un une et ou en au aux par pour sur dans est sont avec qui que ce se son sa ses y the of to".split(" "));
+  const NEG = new Set(["pas","non","sans","jamais","aucun","aucune","ni","absence","absent","absente"]);
+  const JOIN = new Set(["sous","sus","intra","extra","bi","auto","pseudo","mono","multi","post","pre","peri","trans","ultra","contre"]);
+  const SYN = {ii:"2", iii:"3", iv:"4", deux:"2", trois:"3", quatre:"4", cinq:"5", oedemes:"oedeme"};
+  // opposite pairs: if the key says one side and the answer says the other, it's wrong. [a, b, exact]
+  const OPP = [["augment","diminu"],["eleve","faible"],["haut","bas",1],["haute","basse"],["court","long"],["rouge","bleu"],["droit","gauche"],
+    ["systol","diastol"],["sousendocard","sousepicard"],["prospect","retrospect"],["precoce","tardi"],["lent","rapide"],["grand","petit"],
+    ["superieur","inferieur"],["symetr","asymetr"],["anterieur","posterieur"],["arter","vein"],["hypo","hyper"],["continu","discontinu"],
+    ["transvers","longitud"],["direct","indirect"],["proximal","distal"],["surestim","sousestim"],["ascendant","descendant"],["oui","non",1],
+    ["maxim","minim"],["blanc","noir"],["vrai","faux"],["centrifuge","centripete"],["monophas","triphas"],["plat","parabol"],["portal","hepatique"],["porte","hepatique"],["favor","defavor"],["mono","poly"],["unilater","bilater"],["solitaire","multiple"]];
+  function sing(x){ if(/^\d/.test(x) || x.length <= 3) return x; if(x.length > 4 && x.endsWith("aux")) return x.slice(0,-3)+"al"; if(/[^s]s$/.test(x)) return x.slice(0,-1); return x }
+  function norm(s){
+    s = String(s).toLowerCase().replace(/œ/g,"oe").replace(/æ/g,"ae").normalize("NFD").replace(/[̀-ͯ]/g,"")
+      .replace(/↑/g," augmente ").replace(/↓/g," diminue ").replace(/µ/g,"u").replace(/(\d),(\d)/g,"$1.$2");
+    let w = s.split(/[^a-z0-9.*]+/).map(x => x.replace(/^\.+|\.+$/g,"")).filter(Boolean);
+    w = w.flatMap(x => { const m = /^(\d+(?:\.\d+)?)([a-z*].*)$/.exec(x); return m ? [m[1], m[2]] : [x] });   // 55mm -> 55 mm
+    w = w.map(x => SYN[x] || x);
+    const out = [];
+    for(let i=0; i<w.length; i++){ if(JOIN.has(w[i]) && i+1 < w.length && !/^\d/.test(w[i+1])){ out.push(w[i]+w[i+1]); i++ } else out.push(w[i]) }
+    return out.map(sing);
+  }
+  function lev(a, b){ const m = a.length, n = b.length; if(!m) return n; if(!n) return m;
+    let p = Array.from({length:n+1}, (_,j) => j), pp = p;
+    for(let i=1; i<=m; i++){ const c = [i]; for(let j=1; j<=n; j++){ c[j] = Math.min(p[j]+1, c[j-1]+1, p[j-1] + (a[i-1]===b[j-1]?0:1)); if(i>1 && j>1 && a[i-1]===b[j-2] && a[i-2]===b[j-1]) c[j] = Math.min(c[j], pp[j-2]+1) } pp = p; p = c }
+    return p[n] }
+  const isNum = x => /^\d+(\.\d+)?$/.test(x);
+  function tok(k, u){
+    if(k === u) return true;
+    if(isNum(k) || isNum(u)) return isNum(k) && isNum(u) && +k === +u;
+    if(k.length >= 4 && u.startsWith(k)) return true;        // key written as a stem: "parabol" = parabolique
+    if(u.length >= 5 && k.startsWith(u)) return true;        // answer abbreviated: "inflam" = inflammatoire
+    const tol = k.length >= 9 ? 2 : k.length >= 5 ? 1 : 0;
+    if(!tol) return false;
+    return lev(k, u) <= tol || lev(k, u.slice(0, k.length)) <= tol;
+  }
+  const has = (T, p, exact) => T.some(x => exact ? x === p : x.startsWith(p));
+  function keyToks(key){ const K = norm(key), K2 = K.filter(x => !STOP.has(x)); return K2.length ? K2 : K }
+  function alt(key, U, strict){
+    const K = keyToks(key);
+    if(!K.every(k => U.some(u => tok(k, u)))) return false;
+    if(strict){
+      if(K.some(x => NEG.has(x)) !== U.some(x => NEG.has(x))) return false;
+      for(const [a, b, ex] of OPP) for(const [x, y] of [[a,b],[b,a]])
+        if(has(K, x, ex) && !has(K, y, ex) && has(U, y, ex) && !has(U, x, ex)) return false;
     }
+    return true;
   }
+  function nums(U){ return U.filter(isNum).map(Number) }
+  function grade(c, typed){
+    const U = norm(typed), KW = c.kw || c.k;
+    if(!U.length) return {right:false};
+    if(c.t === "t") return {right: KW.some(k => alt(k, U, true)) && !(c.kx||[]).some(k => alt(k, U, false))};   // kx : mots qui rendent la réponse fausse
+    if(c.t === "n"){
+      const N = nums(U);
+      const okN = KW.some(g => g.every(v => N.some(x => Math.abs(x - v) < 1e-9)));
+      const okT = !c.k2 || c.k2.some(k => alt(k, U, true));
+      return {right: okN && okT};
+    }
+    if(c.t === "l"){
+      const hits = KW.map(item => item.some(k => alt(k, U, false)));
+      const n = hits.filter(Boolean).length;
+      return {right: n >= c.need, hits, n};
+    }
+    return {right:false};
+  }
+  return {grade, norm};
+})();
+
+
+
+
+const KEY = "coreradio.v1";
+const ROUND = 10;
+// stage -> study days until the next review after a correct answer at that stage (same Easy-style ladder as the vessel quiz)
+const INTERVAL = [0, 1, 3, 6, 20, 55, 140, 300];
+const MASTER = 5;   // stage 5 = recalled correctly after a 20-study-day gap
+
+// ---------------- storage
+let S;
+function load2(){ S.c = S.c || {}; S.xp = S.xp||0; S.days = S.days||[]; S.newPerDay = S.newPerDay||15; S.newLog = S.newLog||{}; S.offAdd = S.offAdd||{}; S.offRemove = S.offRemove||{}; S.vacLog = S.vacLog||{}; S.unl = S.unl || {} }
+function load(){ try{ S = JSON.parse(localStorage.getItem(KEY)) }catch(e){} S = S || {}; load2() }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)) }catch(e){} }
+load();
+
+// ---------------- dates (local)
+function ds(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0") }
+function pd(s){ const [y,m,d] = s.split("-").map(Number); return new Date(y,m-1,d) }
+const today = () => ds(new Date());
+
+// ---------------- days off: weekends + Moroccan public holidays (+ your own edits)
+// fixed every year (decree 2.77.169 as amended: Yennayer 14 Jan since 2024, Fête de l'Unité 31 Oct since 2026)
+const FIXED = {"01-01":"Nouvel An","01-11":"Manifeste de l'Indépendance","01-14":"Nouvel An amazigh","05-01":"Fête du Travail",
+  "07-30":"Fête du Trône","08-14":"Oued Ed-Dahab","08-20":"Révolution du Roi et du Peuple","08-21":"Fête de la Jeunesse",
+  "10-31":"Fête de l'Unité","11-06":"Marche Verte","11-18":"Fête de l'Indépendance"};
+// religious holidays: estimates until the Ministry of Habous confirms — edit in "Days off" if they move
+const RELIG = {"2027-03-10":"Aïd al-Fitr (estimé)","2027-03-11":"Aïd al-Fitr (estimé)","2027-05-16":"Aïd al-Adha (estimé)","2027-05-17":"Aïd al-Adha (estimé)","2027-05-18":"Aïd al-Adha (estimé)",
+  "2027-06-06":"1er Moharram (estimé)","2027-08-15":"Aïd al-Mawlid (estimé)","2027-08-16":"Aïd al-Mawlid (estimé)",
+  "2028-02-27":"Aïd al-Fitr (estimé)","2028-02-28":"Aïd al-Fitr (estimé)","2028-05-05":"Aïd al-Adha (estimé)","2028-05-06":"Aïd al-Adha (estimé)",
+  "2028-05-26":"1er Moharram (estimé)","2028-08-04":"Aïd al-Mawlid (estimé)","2028-08-05":"Aïd al-Mawlid (estimé)"};
+function holidayName(s){ if(S.offAdd && S.offAdd[s]) return S.offAdd[s]; return FIXED[s.slice(5)] || RELIG[s] || "" }
+function isOff(s){
+  if(S.offRemove && S.offRemove[s]) return false;
+  if(S.offAdd && S.offAdd[s]) return true;
+  const w = pd(s).getDay(); if(w===0 || w===6) return true;
+  return !!(FIXED[s.slice(5)] || RELIG[s]);
 }
-const tierOpen=t=>t===1||!!META.unlocked[t];
-function checkUnlock(){
-  let changed=false;
-  for(const t of [2,3]){
-    if(META.unlocked[t])continue;
-    if(!tierOpen(t-1))break;
-    const prev=ITEMS.filter(i=>i.tier===t-1);
-    if(prev.length&&prev.every(i=>SRS[i.id]&&SRS[i.id].reps>0)){META.unlocked[t]=true;changed=true;toast(TIER_NOMS[t]+' débloqué')}
-  }
-  return changed;
+function nextWork(s){ const d = pd(s); while(isOff(ds(d))) d.setDate(d.getDate()+1); return ds(d) }
+// intervals count study days (weekends/holidays skipped), so the days after a weekend don't pile up;
+// gaps of 3+ days get ±10% jitter so cards learnt on the same day don't stay locked together
+function addDays(n){ if(n >= 3) n = Math.max(1, Math.round(n * (0.9 + 0.2*Math.random()))); return plusWorkDays(n) }
+function plusWorkDays(n){ const d = new Date(); let k=0; while(k<n){ d.setDate(d.getDate()+1); if(!isOff(ds(d))) k++ } return ds(d) }
+const offToday = () => isOff(today());
+function fmt(s){ return pd(s).toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short",year:"numeric"}) }
+// streak counts working days only: a day off never breaks it
+function streak(){ const set = new Set(S.days); let n=0; const d=new Date();
+  if(!set.has(ds(d))) d.setDate(d.getDate()-1);
+  for(let g=0; g<3650; g++){ const k=ds(d); if(set.has(k)){ if(!isOff(k)) n++ } else if(!isOff(k) && !inAnyVac(k)) break; d.setDate(d.getDate()-1) }
+  return n }
+
+// (older saves don't record whether the same-session repeat was right, so this applies to all of them)
+// changing a day's status after cards were scheduled: every card due on or after that day slides one study day
+// (later when the day becomes off, earlier when it becomes a study day again), so the gaps counted in study days stay the same.
+// Cards answered on or after that day (x.t) were already scheduled with the right calendar and are left alone.
+function slideLater(k, only){ for(const x of Object.values(S.c)) if(x.due >= k && !(x.t && x.t >= k) && (!only || only(x))){ const d = pd(x.due); do d.setDate(d.getDate()+1); while(isOff(ds(d))); x.due = ds(d) } }
+function slideEarlier(k){ for(const x of Object.values(S.c)) if(x.due > k && !(x.t && x.t >= k)){ const d = pd(x.due); do d.setDate(d.getDate()-1); while(isOff(ds(d))); x.due = ds(d) } }
+function makeOff(k, name){ if(isOff(k)) return; delete S.offRemove[k]; S.offAdd[k] = name || "Jour de repos"; slideLater(k); save() }
+function makeStudy(k){ if(!isOff(k)) return; delete S.offAdd[k]; if(FIXED[k.slice(5)] || RELIG[k]) S.offRemove[k] = 1; if(isOff(k)){ save(); return } slideEarlier(k); save() }
+function plusFrom(k, n){ const d = pd(k); let i=0; while(i<n){ d.setDate(d.getDate()+1); if(!isOff(ds(d))) i++ } return ds(d) }
+// ---------------- vacation mode
+// Vacation weekdays: no new cards, a small fixed set of reviews (the cards you'd lose most by the return day), skipped days don't pile up.
+// Weekends/holidays inside it stay plain days off. After it, the cards that waited are spread over the first 5 study days, new cards at half pace.
+const VAC_CAPS = [5,10,15,20];
+function dplus(k, n){ const d = pd(k); d.setDate(d.getDate()+n); return ds(d) }
+function ddiff(a, b){ return Math.round((pd(b) - pd(a)) / 864e5) }
+const vacOn = k => !!(S.vac && !S.vac.post && k >= S.vac.start && k <= S.vac.end);
+const vacWeekday = k => vacOn(k) && !isOff(k);
+const vacReturn = () => nextWork(dplus(S.vac.end, 1));       // first study day after the last vacation day
+function inAnyVac(k){ return (S.vacHist||[]).concat(S.vac ? [S.vac] : []).some(v => k >= v.start && k <= v.end) }
+function vacWeekdays(a, b){ let n = 0; for(let k = a; k <= b; k = dplus(k,1)) if(!isOff(k)) n++; return n }
+// stability in calendar days (rungs count study days: x 7/5); R = FSRS forgetting curve, 90% at t = S
+function stab(x){ return x.rl ? 1 : Math.max(1, INTERVAL[x.s]) * 7/5 }
+function stabNext(x){ return Math.max(1, INTERVAL[x.rl ? x.s : Math.min(INTERVAL.length-1, Math.max(2, x.s+1))]) * 7/5 }
+const Rc = (t, s) => Math.pow(1 + 19/81 * t / s, -0.5);
+function vacDone(){ return S.vacLog[today()] || 0 }
+function vacSet(){ // today's vacation reviews, highest value first: value = R_now x (R_rev - R_skip) at the return day
+  const t0 = today(), ret = vacReturn(), tr = Math.max(1, ddiff(t0, ret)), room = Math.max(0, S.vac.cap - vacDone());
+  if(!room) return [];
+  return ALL.filter(c => { const x = st(c); return x && x.due <= ret && x.t !== t0 })
+    .map(c => { const x = st(c), s = stab(x), last = x.t || dplus(x.due, -Math.round(s)), tn = Math.max(0, ddiff(last, t0)), rn = Rc(tn, s);
+      return {c, v: rn * Math.max(0, Rc(tr, stabNext(x)) - Rc(tn + tr, s))} })
+    .sort((a,b) => b.v - a.v).slice(0, room).map(o => o.c);
+}
+function vacSpread(){ // back: every card due by the first spread day goes over 5 study days, youngest first
+  const t0 = today(), ret = vacReturn(), first = nextWork(ret > t0 ? ret : t0);
+  const D = [first]; while(D.length < 5) D.push(nextWork(dplus(D[D.length-1], 1)));
+  const pile = Object.values(S.c).filter(x => x.due <= first).sort((a,b) => stab(a) - stab(b) || a.due.localeCompare(b.due));
+  pile.forEach((x,i) => { x.due = D[Math.floor(i * D.length / pile.length)] });
+  S.vac.post = D; S.vac.pile = pile.length; save();
+}
+function vacTick(){ // runs each time the home screen opens
+  if(!S.vac) return;
+  if(!S.vac.post && today() > S.vac.end) vacSpread();
+  if(S.vac.post && today() > S.vac.post[S.vac.post.length-1]){
+    S.lastVac = {start:S.vac.start, end:S.vac.end}; S.vacHist = (S.vacHist||[]).concat([S.lastVac]); delete S.vac; save() }
+}
+function vacBack(){ const y = dplus(today(), -1); if(y < S.vac.start){ delete S.vac; save(); return } S.vac.end = y; vacSpread() }
+const vacPost = () => !!(S.vac && S.vac.post && today() <= S.vac.post[S.vac.post.length-1]);
+function newCap(){ return vacPost() ? Math.ceil(S.newPerDay/2) : S.newPerDay }
+
+function vacBlock(){
+  const v = S.vac, post = v && v.post, cur = v && !post, cap = cur ? v.cap : (S.vacCap || 10);
+  let b = `<details style="margin:14px 2px"><summary style="font-weight:700">🏖 Mode vacances${post ? " · retour, la pile est répartie" : cur ? ` · ${fmt(v.start)} → ${fmt(v.end)}` : ""}</summary>`;
+  if(post) return b + `<p class="note" style="margin:6px 0">Retour de vacances : les cartes en attente sont réparties jusqu'au ${fmt(post[post.length-1])}. Un nouveau congé peut être programmé ensuite.</p></details>`;
+  const inp = 'style="font:inherit;padding:6px;border:1px solid var(--line);border-radius:8px"';
+  b += `<p class="note" style="margin:6px 0">Pour une longue pause. Week-ends et jours fériés restent libres. En semaine pendant le congé : pas de nouvelles cartes, seulement quelques révisions (celles que vous perdriez le plus d'ici le retour) ; un jour sauté ne s'accumule pas. Au retour, les cartes en attente sont réparties sur les 5 premiers jours d'étude, nouvelles cartes à mi-rythme.</p>
+    <div class="set"><span>Du</span><input type="date" id="vfrom" value="${cur?v.start:""}" ${inp}></div>
+    <div class="set"><span>Au (dernier jour de congé)</span><input type="date" id="vto" value="${cur?v.end:""}" ${inp}></div>
+    <div class="set"><span>Cartes par jour de semaine</span><select id="vcap">${VAC_CAPS.map(n=>`<option ${n===cap?"selected":""}>${n}</option>`).join("")}</select></div>
+    <div class="lbl" id="vinfo" style="margin:4px 2px"></div>
+    <div class="set"><span></span><span><button class="pill" id="vset">${cur?"Mettre à jour":"Programmer"}</button>${cur?` <button class="pill" id="vcancel">Annuler</button>`:""}</span></div></details>`;
+  return b;
+}
+function vacWire(){
+  const f = document.getElementById("vfrom"); if(!f) return;
+  const t = document.getElementById("vto"), c = document.getElementById("vcap"), info = document.getElementById("vinfo");
+  const upd = () => { const a = f.value, z = t.value;
+    if(!a || !z) info.textContent = "Choisir le premier et le dernier jour."; else if(z < a) info.textContent = "Le dernier jour est avant le premier.";
+    else { const n = vacWeekdays(a, z); info.textContent = `${n} jour${n>1?"s":""} de semaine · ~${n * +c.value} cartes au total` } };
+  f.oninput = t.oninput = c.onchange = upd; upd();
+  document.getElementById("vset").onclick = () => { const a = f.value, z = t.value;
+    if(!a || !z || z < a) return alert("Choisir un premier et un dernier jour (le dernier après le premier).");
+    if(z < today()) return alert("Le dernier jour est déjà passé.");
+    S.vacCap = +c.value; S.vac = {start:a, end:z, cap:+c.value}; save(); home() };
+  const x = document.getElementById("vcancel"); if(x) x.onclick = () => {
+    if(S.vac.start < today()){ if(confirm("Le congé a déjà commencé. L'arrêter maintenant et répartir les cartes en attente sur les 5 prochains jours d'étude ?")){ vacBack(); home() } return }
+    if(confirm("Annuler ce congé ?")){ delete S.vac; save(); home() } };
 }
 
-/* ---------- planification ---------- */
-function grade(id,ok){
-  const t=today();const s=SRS[id]||{reps:0,ivl:0,due:t,lapses:0};
-  if(ok){s.ivl=(s.ivl<1)?4:Math.max(s.ivl+1,Math.round(s.ivl*2.8))}
-  else{s.ivl=1;s.lapses++}
-  s.reps++;s.due=t+s.ivl;s.last=t;SRS[id]=s;
-}
-function newLeft(){if(META.newDay!==today()){META.newDay=today();META.newDone=0}return Math.max(0,META.newPerDay-META.newDone)}
-function dueItems(){const t=today();return ITEMS.filter(i=>tierOpen(i.tier)&&SRS[i.id]&&SRS[i.id].due<=t)}
-function newItems(){return ITEMS.filter(i=>tierOpen(i.tier)&&!SRS[i.id]).sort((a,b)=>a.tier-b.tier||a.ord-b.ord||a.sec-b.sec||a.n-b.n)}
-function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function buildQueue(){
-  const t=today();
-  if(META.vac.on){
-    const risk=i=>{const s=SRS[i.id];return (t-s.last+1)/Math.max(1,s.ivl)};
-    return dueItems().sort((a,b)=>risk(b)-risk(a)).slice(0,META.vac.size).map(i=>({id:i.id,fresh:false}));
-  }
-  const rev=shuffle(dueItems()).map(i=>({id:i.id,fresh:false}));
-  const nw=newItems().slice(0,newLeft()).map(i=>({id:i.id,fresh:true}));
-  if(!rev.length)return nw;
-  const q=[];const step=Math.max(1,Math.floor(rev.length/(nw.length+1)));let k=0;
-  rev.forEach((r,i)=>{q.push(r);if((i+1)%step===0&&k<nw.length)q.push(nw[k++])});
-  while(k<nw.length)q.push(nw[k++]);
-  return q;
-}
+// ---------------- cartes
+const PARTS = DATA.parts, PT = {}, PORD = {}; PARTS.forEach((p,i) => { PT[p.p] = p.title; PORD[p.p] = i });
+const ALL = DATA.cards.map((c, i) => ({...c, kw: c.k, k: c.id, i}));   // k = clé de progression ; kw = mots-clés de réponse
+const TIERS = {1:"Niveau 1 — Reconnaître et situer", 2:"Niveau 2 — Images et démarches", 3:"Niveau 3 — Ne pas confondre"};
+const st = c => S.c[c.k];
+const stage = c => st(c) ? st(c).s : -1;
+const isDue = c => st(c) && st(c).due <= today();
+const mastered = c => stage(c) >= MASTER;
+const rvOf = x => x.rv || 0;
+const reviewed = c => !!st(c) && rvOf(st(c)) >= 1;
+function newToday(){ return S.newLog[today()] || 0 }
+function counts(list){ let n=0,l=0,r=0,m=0; list.forEach(c => { const s=stage(c); if(s<0) n++; else if(s>=MASTER) m++; else if(s<3 || !reviewed(c)) l++; else r++ }); return {n,l,r,m,t:list.length} }
+// niveaux : le niveau N+1 s'ouvre quand toutes les cartes du niveau N (tous chapitres chargés) ont été vues une fois ; il reste ouvert ensuite
+function tierOpen(t){ return t === 1 || !!S.unl[t] }
+function unlockCheck(){ let msg = "";
+  for(const t of [2,3]){ if(S.unl[t]) continue; if(!tierOpen(t-1)) break;
+    const prev = ALL.filter(c => c.tr === t-1); if(prev.length && prev.every(c => stage(c) >= 0)){ S.unl[t] = 1; msg = TIERS[t] + " débloqué" } }
+  if(msg) save(); return msg }
+const ORDER = ALL.slice().sort((a,b) => a.tr - b.tr || PORD[a.p] - PORD[b.p] || a.i - b.i);
+function nextNew(n){ return ORDER.filter(c => stage(c) < 0 && tierOpen(c.tr)).slice(0, n) }
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]] } return a }
 
-/* ---------- UI utilitaires ---------- */
-const $=s=>document.querySelector(s);
-const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',2200)}
-function setHead(title,home=true){$('#title').textContent=title;$('#hbtn').hidden=!home}
-$('#hbtn').onclick=()=>{closeModal();home()};
-function figHTML(key){const f=FIG[key];if(!f)return'';return `<div class="figs" onclick="openOv('${key}')">${f.images.map(s=>`<img src="${s}" alt="">`).join('')}</div>`}
-function legHTML(key){const f=FIG[key];return f?`<div class="leg">${esc(f.legende)}</div>`:''}
-function openOv(key){const f=FIG[key];$('#ovc').innerHTML=f.images.map(s=>`<img src="${s}">`).join('')+`<p class="leg" style="padding:8px">${esc(f.legende)}</p>`;$('#ov').style.display='block'}
-function closeOv(){$('#ov').style.display='none'}
-function closeModal(){$('#modal').style.display='none';$('#modal').innerHTML=''}
-function ul(a){return a&&a.length?`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
-function ficheHTML(e){
-  return `<span class="tag">${esc(e.groupe)}</span><div class="big">${esc(e.nom)}</div>
-  <div class="q">Siège / terrain</div><div>${esc(e.siege)}</div>
-  <div class="q">Signes clés</div>${ul(e.cle)}
-  ${e.plus?`<div class="q">À savoir aussi</div><div class="small">${ul(e.plus)}</div>`:''}
-  ${e.figs.map(k=>figHTML(k)+legHTML(k)).join('')}`;
+// ---------------- séance
+function dueCards(){ return ALL.filter(isDue).sort((a,b) => st(a).due.localeCompare(st(b).due) || st(a).s - st(b).s) }
+function aheadCards(){ const lim = plusWorkDays(2);
+  return ALL.filter(c => st(c) && st(c).due <= lim).sort((a,b) => st(a).due.localeCompare(st(b).due) || st(a).s - st(b).s) }
+function buildSession(opt){
+  opt = opt || {};
+  if(opt.vac) return shuffle(vacSet()).map(c => ({c, vac:true}));
+  const src = opt.ahead ? aheadCards() : dueCards();
+  const due = opt.ahead ? src.slice(0, 30) : src;
+  const room = (offToday() && !opt.learnNew) ? 0 : Math.max(0, newCap() - newToday());
+  const fresh = nextNew(room);
+  const Q = shuffle(due).map(c => ({c}));
+  fresh.forEach((c,i) => Q.splice(Math.min(Q.length, Math.round((i+1) * (Q.length+1) / (fresh.length+1))), 0, {c, first:true}));
+  return Q;
 }
-function showFiche(id){const e=ENT[id];if(!e)return;const m=$('#modal');m.innerHTML=`<header><h1>Fiche</h1><button onclick="closeModal()">Fermer</button></header><main><div class="card">${ficheHTML(e)}</div></main>`;m.style.display='block';m.scrollTop=0}
+function practiceSession(p){ return shuffle(ALL.filter(c => c.p === p && stage(c) >= 0)).slice(0, ROUND).map(c => ({c, practice:true})) }
 
-/* ---------- Accueil ---------- */
+// ---------------- accueil
+const app = document.getElementById("app");
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+function mbar(k){ return `<div class="mbar"><i style="width:${100*k.m/k.t}%;background:#2e9d5b"></i><i style="width:${100*k.r/k.t}%;background:#8bc34a"></i><i style="width:${100*k.l/k.t}%;background:#ffb300"></i></div>` }
+let TOAST = "";
 function home(){
-  setHead('Core Radio',false);
-  checkUnlock();
-  const m=$('#main');
-  if(!PACKS.length){
-    m.innerHTML=`<div class="card"><div class="big">Aucun contenu</div><p>Charge le fichier de contenu (par ex. <b>pack_tete_cou.json</b>) depuis ton téléphone. Il reste stocké dans l'app, hors ligne.</p><button class="b acc" onclick="pickFile()">Charger un contenu</button></div>${versionHTML()}`;
-    return;
-  }
-  const due=dueItems().length, nl=META.vac.on?0:Math.min(newLeft(),newItems().length);
-  const offToday=META.offDay===today();
-  let prog='';
-  for(const p of PACKS){
-    prog+=`<div class="card"><div class="q" style="margin-top:0">${esc(p.titre)}</div>`;
-    for(const t of [1,2,3]){
-      const its=ITEMS.filter(i=>i.chap===p.chapitre&&i.tier===t);const seen=its.filter(i=>SRS[i.id]).length;
-      prog+=`<div class="prog">${TIER_NOMS[t]} ${tierOpen(t)?'':'<span class="lock">· verrouillé</span>'}<span style="float:right">${seen}/${its.length}</span></div><div class="bar"><i style="width:${its.length?100*seen/its.length:0}%"></i></div>`;
+  vacTick();
+  const um = unlockCheck(); if(um) TOAST = um;
+  const C = counts(ALL), due = dueCards().length, nleft = Math.max(0, newCap() - newToday());
+  let h = `<header><h1>Core Radio</h1><div class="stats"><span class="pill">🔥 ${streak()}</span><span class="pill">⭐ ${S.xp}</span></div></header>`;
+  if(TOAST){ h += `<div class="ringbox" style="background:#e7f6ed;border-color:#b9e2c8"><b>🔓 ${esc(TOAST)}</b></div>`; TOAST = "" }
+  h += `<div class="ringbox"><div class="row"><span><span class="pc">${Math.round(100*C.m/C.t)}%</span> <b style="font-size:15px">maîtrisé</b></span><span class="lbl">${C.m}/${C.t} cartes</span></div>${mbar(C)}
+    <div class="legend" style="margin:4px 0 0"><span><b style="background:#2e9d5b"></b>maîtrisée</span><span><b style="background:#8bc34a"></b>en révision</span><span><b style="background:#ffb300"></b>en apprentissage</span><span><b style="background:#e3e6ee"></b>pas vue</span></div></div>`;
+  const off = offToday(), vday = vacWeekday(today());
+  const availN = nextNew(1e6).length;
+  const todo = off ? 0 : due + Math.min(nleft, availN);
+  const ahead = aheadCards().length;
+  const nextDay = fmt(nextWork(ds(new Date(Date.now()+864e5))));
+  if(off){
+    const nm = vacOn(today()) ? "week-end (vacances)" : (holidayName(today()) || (pd(today()).getDay()%6===0 ? "week-end" : "jour de repos"));
+    h += `<div class="ringbox" style="background:#eef7ff;border-color:#cfe3fb"><b>🌴 Jour libre — ${esc(nm)}</b><div class="lbl">Rien à revoir. Prochain jour d'étude : ${nextDay}.</div></div>`;
+    if(!vacOn(today())){
+      h += ahead ? `<button class="big" id="ahead" style="background:#1e88e5">Réviser en avance (facultatif)<small>${ahead} carte${ahead>1?"s":""} prévue${ahead>1?"s":""} dans les 2 prochains jours d'étude</small></button>` : "";
+      if(S.offAdd[today()]) h += `<button class="big" id="undooff" style="background:#fff;color:var(--ink);border:1px solid var(--line)">Étudier aujourd'hui finalement<small>annule le jour de repos, le planning revient en arrière</small></button>`;
+      h += availN ? `<button class="big" id="newanyway" style="background:#fff;color:var(--ink);border:1px solid var(--line)">Apprendre de nouvelles cartes quand même<small>utilise les ${newCap()} nouvelles du jour ; elles reviendront les jours d'étude</small></button>` : "";
     }
-    prog+=`</div>`;
+  } else if(vday){
+    const done = vacDone(), pick = vacSet().length;
+    h += `<div class="ringbox vac"><b>🏖 Vacances — jusqu'au ${fmt(S.vac.end)}</b><div class="lbl">Pas de nouvelles cartes. ${S.vac.cap} cartes par jour de semaine, celles que vous perdriez le plus d'ici le ${fmt(vacReturn())}. Sauter un jour ne coûte rien.</div></div>`;
+    h += pick ? `<button class="big" id="vgo" style="background:#c77d00">Les ${pick} carte${pick>1?"s":""} du jour<small>${done} faite${done>1?"s":""} aujourd'hui</small></button>`
+              : `<button class="big" style="background:#2e9d5b">Terminé pour aujourd'hui ✓<small>${done ? done+" faite"+(done>1?"s":"")+" aujourd'hui. " : ""}Bonnes vacances.</small></button>`;
+    h += `<button class="big" id="vback" style="background:#fff;color:var(--ink);border:1px solid var(--line)">Je suis de retour : arrêter les vacances<small>la pile est répartie sur les 5 prochains jours d'étude, à partir d'aujourd'hui</small></button>`;
+  } else {
+    if(vacPost()) h += `<div class="ringbox vac"><b>Retour de vacances</b><div class="lbl">Les ${S.vac.pile} cartes en attente sont réparties jusqu'au ${fmt(S.vac.post[S.vac.post.length-1])} ; nouvelles cartes à mi-rythme d'ici là.</div></div>`;
+    h += todo ? `<button class="big" id="go">Commencer<small>${due} à revoir · ${Math.min(nleft, availN)} nouvelle${Math.min(nleft, availN)>1?"s":""} aujourd'hui${vacPost()?" (mi-rythme après les vacances)":""}</small></button>`
+              : `<button class="big" id="go" style="background:#2e9d5b">Terminé pour aujourd'hui ✓<small>${availN || due ? "Prochaines révisions au prochain jour d'étude." : "Rien de plus à débloquer pour l'instant."}</small></button>`;
+    if(!todo && ahead) h += `<button class="big" id="ahead" style="background:#1e88e5">Réviser en avance (facultatif)<small>${ahead} carte${ahead>1?"s":""} prévue${ahead>1?"s":""} dans les 2 prochains jours d'étude</small></button>`;
+    h += `<button class="big" id="mkoff" style="background:#fff;color:var(--ink);border:1px solid var(--line)">🌴 Faire d'aujourd'hui un jour de repos<small>${due ? due+" révision"+(due>1?"s":"")+" décalée"+(due>1?"s":"")+" au " : "prochain jour d'étude : "}${nextDay} · tout le reste glisse d'un jour d'étude</small></button>`;
   }
-  m.innerHTML=`
-  <div class="card">
-    ${META.vac.on?`<span class="tag" style="color:var(--warn)">Mode vacances : ${META.vac.size} révisions max/jour, pas de nouveautés</span>`:''}
-    ${offToday?`<span class="tag" style="color:var(--warn)">Jour off : tout est décalé d'un jour</span>`:''}
-    <div class="row" style="text-align:center"><div><div class="big">${META.vac.on?Math.min(due,META.vac.size):due}</div><div class="mut small">à revoir</div></div><div><div class="big">${nl}</div><div class="mut small">nouveaux</div></div></div>
-    <button class="b acc" onclick="startSession()" ${(due||nl)?'':'disabled'}>${(due||nl)?'Commencer':'Rien à faire aujourd\'hui'}</button>
-    <div class="row"><button class="b" onclick="browse()">Parcourir</button><button class="b" onclick="dayOff()" ${offToday?'disabled':''}>Jour off</button></div>
-    <button class="b" onclick="settings()">Réglages</button>
-  </div>${prog}${versionHTML()}`;
-}
-function versionHTML(){return `<p class="mut small" style="text-align:center">Version ${VERSION}</p>`}
-async function dayOff(){
-  if(!confirm("Décaler toutes les révisions d'un jour ?"))return;
-  for(const s of Object.values(SRS))s.due+=1;
-  META.offDay=today();await save();toast('Jour off enregistré');home();
+  h += `<div class="set"><span>Nouvelles cartes par jour d'étude</span><select id="npd">${[5,10,15,20,30].map(n=>`<option ${n===S.newPerDay?"selected":""}>${n}</option>`).join("")}</select></div>`;
+  h += vacBlock();
+  // progression par chapitre et par niveau
+  const CH = [...new Set(PARTS.map(p => p.ch))];
+  CH.forEach(ch => {
+    const ps = PARTS.filter(p => p.ch === ch);
+    h += `<h2>${esc(ps[0].chTitle)}</h2>`;
+    [1,2,3].forEach(t => { const cs = ALL.filter(c => c.tr === t && ps.some(p => p.p === c.p)); if(!cs.length) return; const k = counts(cs);
+      h += `<div class="unit" style="cursor:default"><div class="t"><b>${TIERS[t]}${tierOpen(t) ? "" : ' <span style="color:#c77d00;font-weight:600">· verrouillé</span>'}</b><span>${k.t-k.n}/${k.t} vues</span>
+        <div class="bar" style="display:flex"><i style="width:${100*k.m/k.t}%"></i><i style="width:${100*k.r/k.t}%;background:#8bc34a"></i><i style="width:${100*k.l/k.t}%;background:#ffb300"></i></div></div><div class="ring">${Math.round(100*k.m/k.t)}%</div></div>` });
+  });
+  h += `<h2>Sections · entraînement libre (cartes déjà vues)</h2>`;
+  PARTS.forEach(p => { const cs = ALL.filter(c => c.p === p.p), k = counts(cs);
+    h += `<button class="unit" data-p="${esc(p.p)}"><div class="t"><b>${esc(p.title)}</b><span>${esc(p.chTitle)} · ${k.t} cartes${k.n===k.t?" · pas commencée":""}</span></div><div class="ring">${Math.round(100*k.m/k.t)}%</div></button>` });
+  const up = []; { const d = new Date(); for(let i=0;i<400;i++){ const k = ds(d); const w = pd(k).getDay(); if((w!==0 && w!==6) && (holidayName(k) || S.offRemove[k])) up.push(k); d.setDate(d.getDate()+1) } }
+  h += `<details style="margin:14px 2px"><summary style="font-weight:700">Jours libres (week-ends + fériés)</summary>
+    <p class="note" style="margin:6px 0">Les week-ends sont toujours libres. Les fêtes religieuses sont estimées : corrigez-les ici quand les dates sont annoncées. Touchez une date pour la basculer.</p>
+    ${up.slice(0,30).map(k => `<div class="set" style="margin:4px 0"><span>${fmt(k)} · ${esc(holidayName(k)||"(férié retiré)")}</span><button class="pill" data-tog="${k}">${isOff(k)?"libre ✓":"jour d'étude"}</button></div>`).join("")}
+    <div class="set"><input type="date" id="addd" style="font:inherit;padding:6px;border:1px solid var(--line);border-radius:8px"><button class="pill" id="addb">Ajouter un jour libre</button></div></details>`;
+  h += `<details style="margin:14px 2px"><summary style="font-weight:700">Contenus chargés</summary>
+    ${CH.map(ch => { const ps = PARTS.filter(p => p.ch === ch); return `<div class="set"><span>${esc(ps[0].chTitle)} · ${ALL.filter(c => ps.some(p => p.p === c.p)).length} cartes</span></div>` }).join("")}
+    <button class="pill" id="loadpack" style="margin:6px 2px">Charger / mettre à jour un contenu</button>
+    <p class="note" style="margin:6px 0">Mettre à jour un contenu garde la progression : chaque carte garde son identifiant.</p></details>`;
+  h += `<p class="note">Fonctionnement : chaque carte est une question, sans voir la réponse avant. Tapez la réponse puis « Vérifier ». Réponse courte : les mots-clés suffisent (accents, fautes de frappe, pluriels et ordre des mots ignorés ; une négation ou un mot opposé compte comme faux). Liste : les éléments dans n'importe quel ordre, chacun est coché ou manquant. Nombre : le nombre seul, unité facultative. Démarche : choisissez à chaque étape ; sans erreur, la carte est acquise. Si le correcteur refuse une bonne réponse, touchez « J'avais juste ». Le niveau suivant s'ouvre quand toutes les cartes du niveau précédent ont été vues une fois. Les week-ends et jours fériés sont libres ; « jour de repos » décale tout d'un jour d'étude. La progression reste sur ce téléphone : faites une sauvegarde de temps en temps.</p>`;
+  h += `<div class="set" style="margin-top:14px"><span>Sauvegarde de la progression</span><span><button class="pill" id="bkp">Enregistrer</button> <button class="pill" id="rstr">Restaurer</button></span></div><input type="file" id="rfile" accept=".json,application/json" style="display:none">`;
+  h += `<button class="big" id="rst" style="background:#fff;color:#c62828;border:1px solid var(--line);margin-top:14px">Effacer toute la progression<small>garde les jours libres et les réglages</small></button>
+    <p class="note" style="text-align:center">Core Radio v${VERSION} · ${ALL.length} cartes</p>`;
+  app.innerHTML = h;
+  document.getElementById("bkp").onclick = () => { const b = new Blob([JSON.stringify(S)], {type:"application/json"}), l = document.createElement("a");
+    l.href = URL.createObjectURL(b); l.download = "core-radio-sauvegarde-" + today() + ".json"; document.body.appendChild(l); l.click(); l.remove() };
+  const rf = document.getElementById("rfile");
+  document.getElementById("rstr").onclick = () => rf.click();
+  rf.onchange = () => { const f = rf.files[0]; if(!f) return; f.text().then(t => { let o; try{ o = JSON.parse(t) }catch(e){ return alert("Ce n'est pas une sauvegarde Core Radio.") }
+    if(!o || typeof o.c !== "object") return alert("Ce n'est pas une sauvegarde Core Radio.");
+    if(confirm("Remplacer la progression de ce téléphone par cette sauvegarde (" + Object.keys(o.c).length + " cartes) ?")){ S = o; load2(); save(); home() } }) };
+  document.getElementById("rst").onclick = () => { if(confirm("Effacer TOUTE la progression sur ce téléphone ?") && confirm("Vraiment ? C'est définitif.")){ S.c = {}; S.xp = 0; S.days = []; S.newLog = {}; S.vacLog = {}; S.unl = {}; save(); home() } };
+  document.getElementById("loadpack").onclick = () => window.PICKPACK();
+  const g = document.getElementById("go"); if(g) g.onclick = () => { if(todo) run(buildSession()) };
+  const vg = document.getElementById("vgo"); if(vg) vg.onclick = () => run(buildSession({vac:true}));
+  const vb = document.getElementById("vback"); if(vb) vb.onclick = () => {
+    if(!vb.dataset.sure){ vb.dataset.sure = 1; vb.style.background = "#fff3e0"; vb.firstChild.textContent = "Toucher encore pour arrêter les vacances"; return }
+    vacBack(); home() };
+  vacWire();
+  const a = document.getElementById("ahead"); if(a) a.onclick = () => run(buildSession({ahead:true}));
+  const nw = document.getElementById("newanyway"); if(nw) nw.onclick = () => run(buildSession({learnNew:true}));
+  const mo = document.getElementById("mkoff"); if(mo) mo.onclick = () => {
+    if(!mo.dataset.sure){ mo.dataset.sure = 1; mo.style.background = "#fff3e0"; mo.firstChild.textContent = "Toucher encore pour confirmer le jour de repos"; return }
+    makeOff(today(), "Jour de repos"); home() };
+  const uo = document.getElementById("undooff"); if(uo) uo.onclick = () => { makeStudy(today()); home() };
+  app.querySelectorAll("[data-tog]").forEach(b => b.onclick = () => { const k = b.dataset.tog;
+    if(isOff(k)) makeStudy(k); else if(FIXED[k.slice(5)] || RELIG[k]){ delete S.offRemove[k]; slideLater(k); save() } else makeOff(k, "Jour de repos");
+    home() });
+  document.getElementById("addb").onclick = () => { const v = document.getElementById("addd").value; if(!v) return; makeOff(v, "Jour libre (ajouté)"); home() };
+  document.getElementById("npd").onchange = e => { S.newPerDay = +e.target.value; save(); home() };
+  app.querySelectorAll(".unit[data-p]").forEach(b => b.onclick = () => { const q = practiceSession(b.dataset.p); if(!q.length) return alert("Aucune carte vue dans cette section pour l'instant."); run(q) });
 }
 
-/* ---------- Session ---------- */
-let Q=[],QI=0,DONE=0;
-function startSession(){Q=buildQueue();QI=0;DONE=0;next()}
-function next(){
-  if(QI>=Q.length){setHead('Session terminée');$('#main').innerHTML=`<div class="card"><div class="big">Terminé</div><p>${DONE} élément(s) travaillé(s).</p><button class="b acc" onclick="home()">Accueil</button></div>`;checkUnlock();save();return}
-  const q=Q[QI];const it=BYID[q.id];
-  setHead(`${QI+1} / ${Q.length}`);
+// ---------------- question
+let Q, qi, score, asked;
+function run(q){ Q = q; qi = 0; score = 0; asked = 0; if(!Q.length) return home(); ask() }
+function bar(){ return `<div class="top"><button class="x" id="quit">✕</button><div class="prog"><i style="width:${100*qi/Q.length}%"></i></div></div>` }
+const HINT = {t:"Réponse courte : les mots-clés suffisent.", n:"Un nombre (unité facultative).", s:"Tapez votre réponse, puis affichez la correction.", c:"Choisissez à chaque étape."};
+function figHTML(c){ const f = c.fig && FIGS[c.fig]; if(!f) return ""; return `<div class="fig figs">${f.images.map(s => `<img src="${s}" alt="">`).join("")}</div>` }
+function ask(){
+  const q = Q[qi], c = q.c;
+  const tags = (q.first && stage(c) < 0 ? ' <span class="tag" style="background:#ffb300">NOUVELLE</span>' : '') + (q.practice?' <span class="tag" style="background:#6b7488">ENTRAÎNEMENT</span>':'') + (q.vac?' <span class="tag" style="background:#c77d00">VACANCES</span>':'');
+  const tierTag = `<span class="tag" style="background:#14213d">N${c.tr}</span>`;
+  if(c.t === "c") return askTree(q, tags + tierTag);
+  const hint = c.t === "l" ? (c.need < c.kw.length ? `Liste : au moins ${c.need} sur ${c.kw.length}, dans n'importe quel ordre.` : `Liste : ${c.kw.length} éléments, dans n'importe quel ordre.`) : HINT[c.t];
+  app.innerHTML = bar() + `<div class="course">${esc(PT[c.p])}</div><div class="q">${esc(c.q)}${tags}${tierTag}</div><div class="hint">${hint}</div>
+    ${figHTML(c)}
+    <form class="ans" id="af">${c.t === "l" ? `<textarea id="inp" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="éléments, dans n'importe quel ordre"></textarea>` : `<input id="inp" type="text" ${c.t==="n"?'inputmode="decimal"':''} autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="${c.t==="s"?"votre réponse":"tapez la réponse"}">`}<button>${c.t==="s"?"Afficher":"Vérifier"}</button></form>
+    ${c.t==="s" ? "" : `<div class="row2"><button id="dk">Je ne sais pas</button></div>`}<div class="fb" id="fb"></div>`;
   window.scrollTo(0,0);
-  R[it.type](it,q);
+  wireFig();
+  document.getElementById("quit").onclick = home;
+  const inp = document.getElementById("inp");
+  document.getElementById("af").onsubmit = e => { e.preventDefault(); if(c.t === "s" || inp.value.trim()) check(inp.value) };
+  if(c.t === "l") inp.addEventListener("keydown", e => { if(e.key === "Enter" && (e.ctrlKey || e.metaKey)){ e.preventDefault(); if(inp.value.trim()) check(inp.value) } });
+  const dk = document.getElementById("dk"); if(dk) dk.onclick = () => check("");
+  if(!c.fig) setTimeout(() => { try{ inp.focus() }catch(e){} }, 50);
 }
-async function answer(ok){
-  const q=Q[QI];const it=BYID[q.id];
-  if(!q.relearn){
-    if(q.fresh){newLeft();META.newDone++}
-    grade(it.id,ok);DONE++;
-    if(!ok)Q.push({id:it.id,fresh:false,relearn:true});
+function wireFig(){ app.querySelectorAll(".figs").forEach(f => f.onclick = () => { const o = document.getElementById("ov"); o.innerHTML = `<button class="ovx">Fermer</button>` + [...f.querySelectorAll("img")].map(i => `<img src="${i.src}">`).join(""); o.style.display = "block"; o.querySelector(".ovx").onclick = () => o.style.display = "none" }) }
+function moreHTML(c){ let x = ""; if(c.more) x += `<div class="more">${esc(c.more)}</div>`; const f = c.fig && FIGS[c.fig]; if(f && f.legende) x += `<div class="more leg">${esc(f.legende)}</div>`; return x }
+function check(typed){
+  const q = Q[qi], c = q.c;
+  document.getElementById("af").remove(); const dk = document.getElementById("dk"); if(dk) dk.parentNode.remove();
+  const fb = document.getElementById("fb");
+  const you = typed && typed.trim() ? `<div class="typed">Votre réponse : ${esc(typed)}</div>` : "";
+  if(c.t === "s"){
+    fb.className = "fb show"; fb.innerHTML = `Réponse : ${esc(c.a)}${you}${moreHTML(c)}`;
+    const row = document.createElement("div"); row.className = "row2";
+    const no = document.createElement("button"); no.textContent = "Raté ✗"; no.style.color = "#99232a";
+    const ok = document.createElement("button"); ok.textContent = "Je savais ✓"; ok.style.color = "#1d6b3d";
+    no.onclick = () => { q.right = false; commit(q); nextQ() }; ok.onclick = () => { q.right = true; commit(q); nextQ() };
+    row.append(no, ok); app.appendChild(row); return;
   }
-  checkUnlock();await save();QI++;next();
+  const r = typed ? GR.grade(c, typed) : {right:false};
+  q.right = r.right;
+  fb.className = "fb " + (r.right ? "ok" : "bad");
+  if(c.t === "l"){
+    const hits = r.hits || c.kw.map(() => false);
+    fb.innerHTML = (r.right ? "Juste" : (typed ? "Incomplet" : "Réponse")) + (typed ? ` — ${r.n||0}/${c.kw.length}${c.need < c.kw.length ? ` (${c.need} demandés)` : ""}` : "") +
+      `<ul class="items">${c.items.map((it,i) => `<li class="${hits[i]?"hit":"miss"}">${hits[i]?"✓":"✗"} ${esc(it)}</li>`).join("")}</ul>` + (r.right ? "" : you) + moreHTML(c);
+  } else fb.innerHTML = (r.right ? "Juste — " : (typed ? "Faux. Réponse : " : "Réponse : ")) + esc(c.a) + (r.right ? "" : you) + moreHTML(c);
+  if(!r.right && navigator.vibrate) try{ navigator.vibrate(120) }catch(e){}
+  addNext(q, !r.right && typed);
 }
-function gradeBtns(){return `<div class="row"><button class="b red" onclick="answer(false)">Raté</button><button class="b blue" onclick="answer(true)">Su</button></div>`}
-function head(it,q){return `<span class="tag">${TYPE_NOMS[it.type]}</span><span class="tag">${esc(it.pack.titre)}</span>${q.fresh?'<span class="tag" style="color:var(--acc)">nouveau</span>':''}${q.relearn?'<span class="tag" style="color:var(--warn)">à revoir</span>':''}`}
-
-const R={};
-R.identite=(it,q)=>{
-  const e=ENT[it.ref.id];
-  $('#main').innerHTML=`<div class="card">${head(it,q)}<span class="tag">${esc(e.groupe)}</span><div class="big">${esc(e.nom)}</div><p class="mut">Siège / terrain et signes clés ?</p><div id="back"></div><button class="b acc" id="sh">Afficher</button></div>`;
-  $('#sh').onclick=()=>{$('#sh').remove();$('#back').innerHTML=`<div class="q">Siège / terrain</div><div>${esc(e.siege)}</div><div class="q">Signes clés</div>${ul(e.cle)}${e.plus?`<div class="small mut">${ul(e.plus)}</div>`:''}${e.figs.map(k=>figHTML(k)+legHTML(k)).join('')}`+gradeBtns()};
-};
-function runTree(it,q,maxSteps){
-  const s=it.ref;const a=ARB[s.arbre];const path=s.chemin.map(x=>x.split(':'));
-  let step=0,errors=0;
-  const figK=s.fig?it.chap+'/'+s.fig:null;
-  $('#main').innerHTML=`<div class="card">${head(it,q)}<div class="q" style="margin-top:0">${esc(a.titre)}</div><p>${esc(s.enonce)}</p>${figK&&it.type==='dm'?figHTML(figK):''}<div id="tr"></div></div>`;
-  const total=Math.min(maxSteps,path.length);
+function addNext(q, override){
+  const nx = document.createElement("button"); nx.className = "big next"; nx.style.margin = "10px 0 0"; nx.textContent = qi+1 < Q.length ? "Suivante" : "Voir le résultat";
+  nx.onclick = () => { commit(q); nextQ() };
+  app.appendChild(nx);
+  if(override){
+    const row = document.createElement("div"); row.className = "row2";
+    const ov = document.createElement("button"); ov.textContent = "J'avais juste — la compter";
+    ov.onclick = () => { q.right = true; commit(q); nextQ() };
+    row.appendChild(ov); app.appendChild(row);
+  }
+  nx.focus();
+}
+// démarche : à chaque étape, choisir l'option ; une erreur = carte non acquise (la bonne option est montrée et on continue)
+function askTree(q, tags){
+  const c = q.c, sc = SCEN[c.scen], a = ARB[sc.arbre], path = sc.chemin.map(x => { const i = x.indexOf(":"); return [x.slice(0,i), x.slice(i+1)] });
+  const total = Math.min(c.depth, path.length); let step = 0, errors = 0;
+  const f = sc.fig && c.tr >= 2 ? FIGS[sc.fig] : null;
+  app.innerHTML = bar() + `<div class="course">${esc(PT[c.p])} · démarche${total < path.length ? " (1re question)" : ""}</div><div class="q">${esc(a.titre)}${tags}</div><div class="hint">${HINT.c}</div>
+    <div class="case">${esc(sc.enonce)}</div>${f ? `<div class="fig figs">${f.images.map(s => `<img src="${s}" alt="">`).join("")}</div>` : ""}<div id="tr"></div><div class="fb" id="fb"></div>`;
+  window.scrollTo(0,0); wireFig();
+  document.getElementById("quit").onclick = home;
+  const tr = document.getElementById("tr");
   function node(){
-    const [nid,good]=path[step];const n=a.noeuds[nid];
-    const box=document.createElement('div');box.className='step';
-    box.innerHTML=`<div class="q">${esc(n.q)}</div>`+n.options.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o.l)}</button>`).join('');
-    $('#tr').appendChild(box);
-    box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
-      const o=n.options[+b.dataset.i];
-      box.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(n.options[+x.dataset.i].l===good)x.classList.add('good')});
-      if(o.l!==good){b.classList.add('bad');errors++}
+    const [nid, good] = path[step], n = a.noeuds[nid];
+    const box = document.createElement("div"); box.className = "step";
+    box.innerHTML = `<div class="sq">${esc(n.q)}</div>` + n.options.map((o,i) => `<button class="copt" data-i="${i}">${esc(o.l)}</button>`).join("");
+    tr.appendChild(box);
+    box.querySelectorAll(".copt").forEach(b => b.onclick = () => {
+      const o = n.options[+b.dataset.i];
+      box.querySelectorAll(".copt").forEach(x => { x.disabled = true; if(n.options[+x.dataset.i].l === good) x.classList.add("ok") });
+      if(o.l !== good){ b.classList.add("bad"); errors++ }
       step++;
-      if(step<total){node()}else{finish(n.options.find(x=>x.l===good))}
+      if(step < total) node(); else finish(n.options.find(x => x.l === good));
     });
-    box.scrollIntoView({behavior:'smooth',block:'nearest'});
+    box.scrollIntoView({behavior:"smooth", block:"nearest"});
   }
-  function finish(lastOpt){
-    const end=document.createElement('div');
-    let html='';
-    if(lastOpt&&lastOpt.leaf){const e=ENT[lastOpt.leaf];html+=`<div class="q">→ ${esc(e.nom)}</div><button class="b" onclick="showFiche('${e.id}')">Voir la fiche</button>`}
-    else html+=`<p class="mut small">Niveau 1 : seule la première question est demandée.</p>`;
-    html+=`<p class="${errors?'lock':''}">${errors?errors+' erreur(s) : compté comme raté.':'Sans erreur : compté comme su.'}</p><button class="b acc" id="nx">Suivant</button>`;
-    end.innerHTML=html;$('#tr').appendChild(end);
-    $('#nx').onclick=()=>answer(errors===0);
-    end.scrollIntoView({behavior:'smooth',block:'nearest'});
+  function finish(last){
+    q.right = errors === 0;
+    const fb = document.getElementById("fb"); fb.className = "fb " + (q.right ? "ok" : "bad");
+    let x = q.right ? "Sans erreur — acquise." : `${errors} erreur${errors>1?"s":""} — à revoir.`;
+    if(last && last.leaf && ENT[last.leaf]) x += `<div class="more">→ <b>${esc(ENT[last.leaf])}</b></div>`;
+    else if(total < path.length) x += `<div class="more">Niveau 1 : seule la première question est posée ; la démarche complète vient au niveau 2.</div>`;
+    fb.innerHTML = x;
+    addNext(q, false);
+    fb.scrollIntoView({behavior:"smooth", block:"nearest"});
   }
   node();
 }
-R.dm1=(it,q)=>runTree(it,q,1);
-R.dm=(it,q)=>runTree(it,q,99);
-R.cas=(it,q)=>{
-  const c=it.ref;const k=it.chap+'/'+c.fig;let i=0;
-  $('#main').innerHTML=`<div class="card">${head(it,q)}<p class="mut small">${esc(c.contexte)}</p>${figHTML(k)}<div id="st"></div><button class="b acc" id="sh">Afficher</button></div>`;
-  const st=$('#st');
-  const ask=()=>{const d=document.createElement('div');d.className='step';d.innerHTML=`<div class="q">${esc(c.etapes[i].q)}</div><div class="ans" hidden>${esc(c.etapes[i].r)}</div>`;st.appendChild(d)};
-  ask();
-  $('#sh').onclick=()=>{
-    st.lastChild.querySelector('.ans').hidden=false;i++;
-    if(i<c.etapes.length){ask()}else{$('#sh').remove();const g=document.createElement('div');g.innerHTML=legHTML(k)+gradeBtns();st.after(g)}
-  };
-};
-function pairTitle(p){return p.titre||`${ENT[p.a].nom} vs ${ENT[p.b].nom}`}
-R.paire=(it,q)=>{
-  const p=it.ref;
-  $('#main').innerHTML=`<div class="card">${head(it,q)}<div class="big">${esc(pairTitle(p))}</div><p class="mut">Qu'est-ce qui les distingue ?</p><div id="back"></div><button class="b acc" id="sh">Afficher</button></div>`;
-  $('#sh').onclick=()=>{$('#sh').remove();$('#back').innerHTML=pairTable(p)+gradeBtns()};
-};
-function pairTable(p){
-  const [na,nb]=p.titre?p.titre.split(' vs '):[ENT[p.a].nom,ENT[p.b].nom];
-  return `<table><tr><th></th><th>${esc(na)}</th><th>${esc(nb)}</th></tr>${p.criteres.map(r=>`<tr><th>${esc(r[0])}</th><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</table>`;
-}
-R.diff=(it,q)=>{
-  const d=it.ref;
-  $('#main').innerHTML=`<div class="card">${head(it,q)}<div class="big">${esc(d.signe)}</div><p class="mut">Causes possibles, et ce qui les sépare ?</p><div id="back"></div><button class="b acc" id="sh">Afficher</button></div>`;
-  $('#sh').onclick=()=>{$('#sh').remove();$('#back').innerHTML=diffHTML(d)+gradeBtns()};
-};
-function diffHTML(d){return `<div class="q">Causes</div><ul>${d.causes.map(c=>`<li><a href="#" style="color:var(--acc)" onclick="showFiche('${c}');return false">${esc(ENT[c].nom)}</a></li>`).join('')}</ul><div class="q">Indice</div><div>${esc(d.indice)}</div>`}
-
-/* ---------- Parcourir ---------- */
-function browse(){
-  setHead('Parcourir');
-  $('#main').innerHTML=`<div class="list card">${PACKS.map(p=>p.sections.map(s=>`<a href="#" onclick="browseSec('${p.chapitre}','${s.id}');return false">${esc(s.titre)}<br><small>${esc(p.titre)} · p. ${esc(s.pages)}</small></a>`).join('')).join('')}</div>`;
-}
-function browseSec(ch,sid){
-  const p=PACKS.find(x=>x.chapitre===ch);const s=p.sections.find(x=>x.id===sid);
-  setHead(s.titre);
-  const ents=p.entites.filter(e=>e.section===sid);
-  const groups=[...new Set(ents.map(e=>e.groupe))];
-  let h=groups.map(g=>`<div class="card list"><div class="q" style="margin-top:0">${esc(g)}</div>${ents.filter(e=>e.groupe===g).map(e=>`<a href="#" onclick="showFiche('${e.id}');return false">${esc(e.nom)}</a>`).join('')}</div>`).join('');
-  const arbs=p.arbres.filter(a=>a.section===sid);
-  if(arbs.length)h+=`<div class="card"><div class="q" style="margin-top:0">Démarches</div>${arbs.map(a=>`<details><summary style="padding:8px 0">${esc(a.titre)}</summary>${treeHTML(a,'n0')}</details>`).join('')}</div>`;
-  const pa=p.paires.filter(x=>ENT[x.a].section===sid);
-  if(pa.length)h+=`<div class="card"><div class="q" style="margin-top:0">Paires pièges</div>${pa.map(x=>`<details><summary style="padding:8px 0">${esc(pairTitle(x))}</summary>${pairTable(x)}</details>`).join('')}</div>`;
-  const df=p.differentiels.filter(x=>x.section===sid);
-  if(df.length)h+=`<div class="card"><div class="q" style="margin-top:0">Différentiels</div>${df.map(x=>`<details><summary style="padding:8px 0">${esc(x.signe)}</summary>${diffHTML(x)}</details>`).join('')}</div>`;
-  $('#main').innerHTML=h+`<button class="b" onclick="browse()">Retour</button>`;
-}
-function treeHTML(a,nid){
-  const n=a.noeuds[nid];
-  return `<div class="step"><div class="q">${esc(n.q)}</div><ul>${n.options.map(o=>`<li>${esc(o.l)} ${o.leaf?`→ <a href="#" style="color:var(--acc)" onclick="showFiche('${o.leaf}');return false">${esc(ENT[o.leaf].nom)}</a>`:treeHTML(a,o.next)}</li>`).join('')}</ul></div>`;
-}
-
-/* ---------- Réglages ---------- */
-function settings(){
-  setHead('Réglages');
-  $('#main').innerHTML=`
-  <div class="card"><div class="q" style="margin-top:0">Nouveaux éléments par jour</div><input type="number" id="npd" min="0" max="100" value="${META.newPerDay}"></div>
-  <div class="card"><div class="q" style="margin-top:0">Mode vacances</div><p class="small mut">Pendant une longue pause : chaque jour, seulement les révisions les plus à risque d'être oubliées, sans nouveautés.</p>
-    <label class="sw"><input type="checkbox" id="vac" ${META.vac.on?'checked':''}> Activé</label>
-    <div>Révisions max/jour : <input type="number" id="vacs" min="5" max="60" value="${META.vac.size}"></div></div>
-  <div class="card"><div class="q" style="margin-top:0">Contenus chargés</div>${PACKS.map(p=>`<div class="row" style="align-items:center"><div>${esc(p.titre)}<br><small class="mut">${p.entites.length} entités</small></div><button class="b" style="flex:0 0 110px" onclick="delPack('${p.chapitre}')">Retirer</button></div>`).join('')}
-    <button class="b" onclick="pickFile()">Charger / mettre à jour un contenu</button><p class="small mut">Mettre à jour un contenu garde ta progression.</p></div>
-  <div class="card"><div class="q" style="margin-top:0">Sauvegarde de la progression</div><button class="b" onclick="exportProg()">Exporter</button><button class="b" onclick="importProg()">Importer</button></div>
-  <div class="card"><div class="q" style="margin-top:0">Quoi de neuf (v${VERSION})</div>${ul(NOUVEAUTES)}</div>
-  <button class="b acc" onclick="saveSettings()">Enregistrer</button>`;
-}
-async function saveSettings(){
-  META.newPerDay=Math.max(0,Math.min(100,+$('#npd').value||0));
-  META.vac.on=$('#vac').checked;META.vac.size=Math.max(5,Math.min(60,+$('#vacs').value||15));
-  await save();toast('Enregistré');home();
-}
-async function delPack(ch){if(!confirm('Retirer ce contenu ? La progression est conservée.'))return;await packDel(ch);PACKS=PACKS.filter(p=>p.chapitre!==ch);index();settings()}
-let fileMode='pack';
-function pickFile(){fileMode='pack';$('#file').value='';$('#file').click()}
-function importProg(){fileMode='prog';$('#file').value='';$('#file').click()}
-$('#file').onchange=async e=>{
-  const f=e.target.files[0];if(!f)return;
-  let data;try{data=JSON.parse(await f.text())}catch(_){toast('Fichier illisible');return}
-  if(fileMode==='prog'){
-    if(!data.srs||!data.meta){toast("Ce n'est pas une sauvegarde");return}
-    SRS=data.srs;META=Object.assign({},DEF_META,data.meta);await save();toast('Progression importée');home();return;
+function commit(q){ // le résultat ne compte qu'en passant à la suite (pour que « J'avais juste » puisse le corriger)
+  const c = q.c, right = q.right;
+  asked++; if(right) score++;
+  if(!q.practice){
+    const wasNew = !S.c[c.k];
+    const s = S.c[c.k] || {s:0, due:today(), lapses:0, rv:0};
+    if(!wasNew && !q.retry){ const n = rvOf(s); s.rv = right ? n + 1 : n }
+    if(wasNew) S.newLog[today()] = newToday()+1;
+    if(!q.retry && vacWeekday(today())) S.vacLog[today()] = vacDone()+1;
+    if(q.retry){ if(right && s.nm === today()) s.due = addDays(2) }
+    else if(right && wasNew){ s.s = 3; s.due = addDays(INTERVAL[3]) }
+    else if(right && s.rl){ delete s.rl; s.due = addDays(INTERVAL[s.s]) }
+    else if(right){ s.s = Math.min(INTERVAL.length-1, Math.max(2, s.s+1)); s.due = addDays(INTERVAL[s.s]) }
+    else if(wasNew){ s.s = 2; s.rl = 1; s.nm = today(); s.due = addDays(1) }
+    else if(s.rl){ s.s = Math.max(1, s.s-1); s.due = addDays(1) }
+    else { s.lapses = (s.lapses||0)+1; s.s = Math.max(1, s.s-2); s.rl = 1; s.due = addDays(1) }
+    s.t = today();
+    S.c[c.k] = s;
+    if(!right && (q.n||0) < 2) Q.splice(Math.min(Q.length, qi+4), 0, {c, retry:true, vac:q.vac, n:(q.n||0)+1});
   }
-  if(!data.chapitre||!data.entites){toast("Ce n'est pas un contenu Core Radio");return}
-  await packPut(data);PACKS=(await packsAll()).sort((a,b)=>a.ordre-b.ordre);index();toast(data.titre+' chargé');home();
-};
-function exportProg(){
-  const b=new Blob([JSON.stringify({srs:SRS,meta:META,date:new Date().toISOString()})],{type:'application/json'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='coreradio_progression_'+new Date().toISOString().slice(0,10)+'.json';a.click();
+  if(right) S.xp += q.practice ? 5 : 10;
+  if(!S.days.includes(today())) S.days.push(today());
+  save();
+  const um = unlockCheck(); if(um) TOAST = um;
 }
+function nextQ(){ qi++; qi < Q.length ? ask() : end() }
+function end(){
+  const due = dueCards().length, C = counts(ALL);
+  app.innerHTML = `<div class="end"><div style="font-size:40px">${asked && score/asked>=.8?"🎉":"💪"}</div><div class="score">${score}/${asked}</div>
+  <p>🔥 ${streak()} jour${streak()>1?"s":""} de suite · ${Math.round(100*C.m/C.t)} % maîtrisé</p>
+  ${TOAST ? `<p style="color:#1d6b3d;font-weight:700">🔓 ${esc(TOAST)}</p>` : ""}
+  ${vacWeekday(today()) ? (vacSet().length ? `<button class="big" id="vagain" style="background:#c77d00">Reste du jour<small>${vacSet().length} restante${vacSet().length>1?"s":""} · ${vacDone()} faite${vacDone()>1?"s":""} aujourd'hui</small></button>` : `<p><b>Les cartes du jour sont faites.</b> Bonnes vacances.</p>`)
+  : !offToday() && (due || (newCap()-newToday()>0 && nextNew(1).length)) ? `<button class="big" id="again">Continuer<small>${due} encore à revoir</small></button>` : `<p><b>Terminé pour aujourd'hui.</b> Prochaines révisions le ${fmt(nextWork(ds(new Date(Date.now()+864e5))))}.</p>`}
+  <button class="big" style="background:#fff;color:var(--ink);border:1px solid var(--line)" id="h">Accueil</button></div>`;
+  TOAST = "";
+  const a = document.getElementById("again"); if(a) a.onclick = () => run(buildSession());
+  const va = document.getElementById("vagain"); if(va) va.onclick = () => run(buildSession({vac:true}));
+  document.getElementById("h").onclick = home;
+}
+home();
 
-/* ---------- démarrage ---------- */
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
-load().then(home).catch(e=>{$('#main').innerHTML='<div class="card">Erreur de stockage : '+esc(e)+'</div>'});
+}
+let OFFLINE = null;
+function offlinePill(){ const hd=document.querySelector("header .stats"); if(!hd) return; let p=document.getElementById("offp");
+  if(!p){ p=document.createElement("span"); p.id="offp"; p.className="pill"; hd.prepend(p); }
+  const t = OFFLINE===true ? "✈️ Hors ligne OK" : OFFLINE===false ? "⚠️ Pas encore hors ligne" : "…"; if(p.textContent!==t) p.textContent=t; }
+new MutationObserver(offlinePill).observe(document.body,{childList:true,subtree:true});
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+  if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+  navigator.serviceWorker.register("sw.js").catch(()=>{});
+  const chk = async () => { try { const ks = await caches.keys(); let ok=false;
+      for(const k of ks){ const c=await caches.open(k); if(await c.match("./index.html")) ok=true; }
+      OFFLINE = ok && !!navigator.serviceWorker.controller; } catch(e){ OFFLINE=false } offlinePill(); };
+  navigator.serviceWorker.ready.then(()=>setTimeout(chk,1500)); navigator.serviceWorker.addEventListener("controllerchange",()=>setTimeout(chk,1500));
+  setTimeout(chk,4000);
+} else { OFFLINE=false; offlinePill(); }
+
+
+boot();
 </script>
 </body>
 </html>
