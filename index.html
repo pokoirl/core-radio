@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111418">
+<title>Core Radio</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<style>
+:root{--bg:#111418;--card:#1b2027;--card2:#232a33;--txt:#e8ecf1;--mut:#9aa6b2;--acc:#5aa9ff;--red:#e0524f;--blue:#3d7fe0;--ok:#3fae6a;--warn:#e3a23b;--line:#2e3742}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:10px 14px}
+header h1{font-size:17px;margin:0;flex:1}
+header button{background:none;border:0;color:var(--acc);font-size:15px;padding:6px}
+main{padding:14px;max-width:760px;margin:0 auto 90px}
+.card{background:var(--card);border-radius:12px;padding:14px;margin:0 0 12px}
+.tag{display:inline-block;font-size:12px;color:var(--mut);background:var(--card2);border-radius:6px;padding:2px 8px;margin:0 6px 8px 0}
+.big{font-size:21px;font-weight:600;margin:4px 0 8px}
+.q{font-weight:600;margin:10px 0 6px}
+.mut{color:var(--mut)}
+.small{font-size:14px}
+ul{margin:6px 0 6px 20px;padding:0}
+li{margin:3px 0}
+button.b{display:block;width:100%;border:0;border-radius:10px;padding:13px;font-size:16px;font-weight:600;margin:8px 0;background:var(--card2);color:var(--txt)}
+button.b.acc{background:var(--acc);color:#071321}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+button.red{background:var(--red)!important;color:#fff!important}
+button.blue{background:var(--blue)!important;color:#fff!important}
+.opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card2);color:var(--txt);border-radius:10px;padding:11px 12px;margin:7px 0;font-size:15px}
+.opt.good{border-color:var(--ok);background:#173524}
+.opt.bad{border-color:var(--red);background:#3a1a1a}
+.opt:disabled{opacity:1}
+.figs{display:flex;gap:6px;margin:10px 0 4px}
+.figs img{flex:1;min-width:0;width:100%;height:auto;border-radius:6px;background:#000;object-fit:contain;max-height:46vh}
+.leg{font-size:13px;color:var(--mut);margin:2px 0 6px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+th,td{border-bottom:1px solid var(--line);padding:7px 5px;vertical-align:top;text-align:left}
+th{color:var(--mut);font-weight:600}
+.step{border-left:3px solid var(--acc);padding:4px 0 4px 10px;margin:8px 0}
+.ans{color:#cfe3ff}
+.bar{height:6px;background:var(--card2);border-radius:4px;overflow:hidden;margin:4px 0 2px}
+.bar>i{display:block;height:100%;background:var(--acc)}
+.lock{color:var(--warn)}
+.list a{display:block;padding:11px 4px;border-bottom:1px solid var(--line);color:var(--txt);text-decoration:none}
+.list a small{color:var(--mut)}
+#ov{position:fixed;inset:0;background:#000;z-index:20;overflow:auto;display:none}
+#ov img{display:block;width:100%;height:auto;margin:0 0 6px}
+#ov .x{position:fixed;top:8px;right:10px;background:#0009;color:#fff;border:0;border-radius:8px;padding:8px 12px;font-size:16px}
+#modal{position:fixed;inset:0;background:var(--bg);z-index:15;overflow:auto;display:none}
+.prog{font-size:13px;color:var(--mut)}
+input[type=number]{width:80px;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card2);color:var(--txt);font-size:16px}
+label.sw{display:flex;align-items:center;gap:10px;margin:10px 0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--card2);padding:10px 16px;border-radius:10px;z-index:30;display:none}
+</style>
+</head>
+<body>
+<header><h1 id="title">Core Radio</h1><button id="hbtn" hidden>Accueil</button></header>
+<main id="main"></main>
+<div id="modal"></div>
+<div id="ov"><button class="x" onclick="closeOv()">Fermer</button><div id="ovc"></div></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<script>
+const VERSION = '0.1.1';
+const NOUVEAUTES = ['Nom de l\'app : Core Radio (couvrira tout le livre).', 'Première version : Tête et cou — Sinus, fosses nasales et base du crâne antérieure.'];
+const TIER_NOMS = {1:'Niveau 1 — Reconnaître et situer', 2:'Niveau 2 — Images et démarches', 3:'Niveau 3 — Pièges et différentiels'};
+const TYPE_NOMS = {identite:"Carte d'identité", dm1:'Démarche — 1re question', dm:'Démarche complète', cas:'Cas', paire:'Paire piège', diff:'Différentiel'};
+
+/* ---------- stockage (IndexedDB) ---------- */
+let db;
+function openDB(){return new Promise((ok,ko)=>{const r=indexedDB.open('coreradio',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('packs',{keyPath:'chapitre'});d.createObjectStore('kv')};r.onsuccess=()=>{db=r.result;ok()};r.onerror=()=>ko(r.error)})}
+function tx(store,mode,fn){return new Promise((ok,ko)=>{const t=db.transaction(store,mode);const s=t.objectStore(store);const r=fn(s);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>ko(t.error)})}
+const kvGet=k=>tx('kv','readonly',s=>s.get(k));
+const kvSet=(k,v)=>tx('kv','readwrite',s=>s.put(v,k));
+const packsAll=()=>tx('packs','readonly',s=>s.getAll());
+const packPut=p=>tx('packs','readwrite',s=>s.put(p));
+const packDel=k=>tx('packs','readwrite',s=>s.delete(k));
+
+/* ---------- état ---------- */
+let PACKS=[], ITEMS=[], BYID={}, ENT={}, FIG={}, ARB={}, SRS={}, META={};
+const DEF_META={unlocked:{2:false,3:false},newPerDay:10,newDay:-1,newDone:0,offDay:-1,vac:{on:false,size:15},seenVersion:''};
+function today(){const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*60000)/86400000)}
+function save(){return Promise.all([kvSet('srs',SRS),kvSet('meta',META)])}
+
+async function load(){
+  await openDB();
+  SRS=(await kvGet('srs'))||{};
+  META=Object.assign({},DEF_META,(await kvGet('meta'))||{});
+  PACKS=(await packsAll()).sort((a,b)=>a.ordre-b.ordre);
+  index();
+}
+function index(){
+  ITEMS=[];BYID={};ENT={};FIG={};ARB={};
+  for(const p of PACKS){
+    const secOrd={};p.sections.forEach((s,i)=>secOrd[s.id]=i);
+    for(const [k,f] of Object.entries(p.figures))FIG[p.chapitre+'/'+k]=f;
+    const fk=k=>p.chapitre+'/'+k;
+    p.entites.forEach(e=>{ENT[e.id]=Object.assign({},e,{chap:p.chapitre,figs:(e.fig||[]).map(fk)})});
+    p.arbres.forEach(a=>ARB[a.id]=a);
+    let n=0;const add=(id,type,tier,sec,ref)=>{const it={id,type,tier,chap:p.chapitre,ord:p.ordre,sec:secOrd[sec]??0,n:n++,ref,pack:p};ITEMS.push(it);BYID[id]=it};
+    for(const s of p.sections){
+      p.entites.filter(e=>e.section===s.id).forEach(e=>add('id:'+e.id,'identite',1,s.id,e));
+      p.scenarios.filter(x=>ARB[x.arbre]&&ARB[x.arbre].section===s.id).forEach(x=>add('dm1:'+x.id,'dm1',1,s.id,x));
+      p.cas.forEach(c=>{const e=Object.values(ENT).find(e=>e.figs.includes(fk(c.fig)));if((e?e.section:p.sections[0].id)===s.id)add('cas:'+c.id,'cas',2,s.id,c)});
+      p.scenarios.filter(x=>ARB[x.arbre]&&ARB[x.arbre].section===s.id).forEach(x=>add('dm:'+x.id,'dm',2,s.id,x));
+      p.paires.forEach(x=>{if(ENT[x.a]&&ENT[x.a].section===s.id)add('pa:'+x.id,'paire',3,s.id,x)});
+      p.differentiels.filter(x=>x.section===s.id).forEach(x=>add('df:'+x.id,'diff',3,s.id,x));
+    }
+  }
+}
+const tierOpen=t=>t===1||!!META.unlocked[t];
+function checkUnlock(){
+  let changed=false;
+  for(const t of [2,3]){
+    if(META.unlocked[t])continue;
+    if(!tierOpen(t-1))break;
+    const prev=ITEMS.filter(i=>i.tier===t-1);
+    if(prev.length&&prev.every(i=>SRS[i.id]&&SRS[i.id].reps>0)){META.unlocked[t]=true;changed=true;toast(TIER_NOMS[t]+' débloqué')}
+  }
+  return changed;
+}
+
+/* ---------- planification ---------- */
+function grade(id,ok){
+  const t=today();const s=SRS[id]||{reps:0,ivl:0,due:t,lapses:0};
+  if(ok){s.ivl=(s.ivl<1)?4:Math.max(s.ivl+1,Math.round(s.ivl*2.8))}
+  else{s.ivl=1;s.lapses++}
+  s.reps++;s.due=t+s.ivl;s.last=t;SRS[id]=s;
+}
+function newLeft(){if(META.newDay!==today()){META.newDay=today();META.newDone=0}return Math.max(0,META.newPerDay-META.newDone)}
+function dueItems(){const t=today();return ITEMS.filter(i=>tierOpen(i.tier)&&SRS[i.id]&&SRS[i.id].due<=t)}
+function newItems(){return ITEMS.filter(i=>tierOpen(i.tier)&&!SRS[i.id]).sort((a,b)=>a.tier-b.tier||a.ord-b.ord||a.sec-b.sec||a.n-b.n)}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function buildQueue(){
+  const t=today();
+  if(META.vac.on){
+    const risk=i=>{const s=SRS[i.id];return (t-s.last+1)/Math.max(1,s.ivl)};
+    return dueItems().sort((a,b)=>risk(b)-risk(a)).slice(0,META.vac.size).map(i=>({id:i.id,fresh:false}));
+  }
+  const rev=shuffle(dueItems()).map(i=>({id:i.id,fresh:false}));
+  const nw=newItems().slice(0,newLeft()).map(i=>({id:i.id,fresh:true}));
+  if(!rev.length)return nw;
+  const q=[];const step=Math.max(1,Math.floor(rev.length/(nw.length+1)));let k=0;
+  rev.forEach((r,i)=>{q.push(r);if((i+1)%step===0&&k<nw.length)q.push(nw[k++])});
+  while(k<nw.length)q.push(nw[k++]);
+  return q;
+}
+
+/* ---------- UI utilitaires ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',2200)}
+function setHead(title,home=true){$('#title').textContent=title;$('#hbtn').hidden=!home}
+$('#hbtn').onclick=()=>{closeModal();home()};
+function figHTML(key){const f=FIG[key];if(!f)return'';return `<div class="figs" onclick="openOv('${key}')">${f.images.map(s=>`<img src="${s}" alt="">`).join('')}</div>`}
+function legHTML(key){const f=FIG[key];return f?`<div class="leg">${esc(f.legende)}</div>`:''}
+function openOv(key){const f=FIG[key];$('#ovc').innerHTML=f.images.map(s=>`<img src="${s}">`).join('')+`<p class="leg" style="padding:8px">${esc(f.legende)}</p>`;$('#ov').style.display='block'}
+function closeOv(){$('#ov').style.display='none'}
+function closeModal(){$('#modal').style.display='none';$('#modal').innerHTML=''}
+function ul(a){return a&&a.length?`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+function ficheHTML(e){
+  return `<span class="tag">${esc(e.groupe)}</span><div class="big">${esc(e.nom)}</div>
+  <div class="q">Siège / terrain</div><div>${esc(e.siege)}</div>
+  <div class="q">Signes clés</div>${ul(e.cle)}
+  ${e.plus?`<div class="q">À savoir aussi</div><div class="small">${ul(e.plus)}</div>`:''}
+  ${e.figs.map(k=>figHTML(k)+legHTML(k)).join('')}`;
+}
+function showFiche(id){const e=ENT[id];if(!e)return;const m=$('#modal');m.innerHTML=`<header><h1>Fiche</h1><button onclick="closeModal()">Fermer</button></header><main><div class="card">${ficheHTML(e)}</div></main>`;m.style.display='block';m.scrollTop=0}
+
+/* ---------- Accueil ---------- */
+function home(){
+  setHead('Core Radio',false);
+  checkUnlock();
+  const m=$('#main');
+  if(!PACKS.length){
+    m.innerHTML=`<div class="card"><div class="big">Aucun contenu</div><p>Charge le fichier de contenu (par ex. <b>pack_tete_cou.json</b>) depuis ton téléphone. Il reste stocké dans l'app, hors ligne.</p><button class="b acc" onclick="pickFile()">Charger un contenu</button></div>${versionHTML()}`;
+    return;
+  }
+  const due=dueItems().length, nl=META.vac.on?0:Math.min(newLeft(),newItems().length);
+  const offToday=META.offDay===today();
+  let prog='';
+  for(const p of PACKS){
+    prog+=`<div class="card"><div class="q" style="margin-top:0">${esc(p.titre)}</div>`;
+    for(const t of [1,2,3]){
+      const its=ITEMS.filter(i=>i.chap===p.chapitre&&i.tier===t);const seen=its.filter(i=>SRS[i.id]).length;
+      prog+=`<div class="prog">${TIER_NOMS[t]} ${tierOpen(t)?'':'<span class="lock">· verrouillé</span>'}<span style="float:right">${seen}/${its.length}</span></div><div class="bar"><i style="width:${its.length?100*seen/its.length:0}%"></i></div>`;
+    }
+    prog+=`</div>`;
+  }
+  m.innerHTML=`
+  <div class="card">
+    ${META.vac.on?`<span class="tag" style="color:var(--warn)">Mode vacances : ${META.vac.size} révisions max/jour, pas de nouveautés</span>`:''}
+    ${offToday?`<span class="tag" style="color:var(--warn)">Jour off : tout est décalé d'un jour</span>`:''}
+    <div class="row" style="text-align:center"><div><div class="big">${META.vac.on?Math.min(due,META.vac.size):due}</div><div class="mut small">à revoir</div></div><div><div class="big">${nl}</div><div class="mut small">nouveaux</div></div></div>
+    <button class="b acc" onclick="startSession()" ${(due||nl)?'':'disabled'}>${(due||nl)?'Commencer':'Rien à faire aujourd\'hui'}</button>
+    <div class="row"><button class="b" onclick="browse()">Parcourir</button><button class="b" onclick="dayOff()" ${offToday?'disabled':''}>Jour off</button></div>
+    <button class="b" onclick="settings()">Réglages</button>
+  </div>${prog}${versionHTML()}`;
+}
+function versionHTML(){return `<p class="mut small" style="text-align:center">Version ${VERSION}</p>`}
+async function dayOff(){
+  if(!confirm("Décaler toutes les révisions d'un jour ?"))return;
+  for(const s of Object.values(SRS))s.due+=1;
+  META.offDay=today();await save();toast('Jour off enregistré');home();
+}
+
+/* ---------- Session ---------- */
+let Q=[],QI=0,DONE=0;
+function startSession(){Q=buildQueue();QI=0;DONE=0;next()}
+function next(){
+  if(QI>=Q.length){setHead('Session terminée');$('#main').innerHTML=`<div class="card"><div class="big">Terminé</div><p>${DONE} élément(s) travaillé(s).</p><button class="b acc" onclick="home()">Accueil</button></div>`;checkUnlock();save();return}
+  const q=Q[QI];const it=BYID[q.id];
+  setHead(`${QI+1} / ${Q.length}`);
+  window.scrollTo(0,0);
+  R[it.type](it,q);
+}
+async function answer(ok){
+  const q=Q[QI];const it=BYID[q.id];
+  if(!q.relearn){
+    if(q.fresh){newLeft();META.newDone++}
+    grade(it.id,ok);DONE++;
+    if(!ok)Q.push({id:it.id,fresh:false,relearn:true});
+  }
+  checkUnlock();await save();QI++;next();
+}
+function gradeBtns(){return `<div class="row"><button class="b red" onclick="answer(false)">Raté</button><button class="b blue" onclick="answer(true)">Su</button></div>`}
+function head(it,q){return `<span class="tag">${TYPE_NOMS[it.type]}</span><span class="tag">${esc(it.pack.titre)}</span>${q.fresh?'<span class="tag" style="color:var(--acc)">nouveau</span>':''}${q.relearn?'<span class="tag" style="color:var(--warn)">à revoir</span>':''}`}
+
+const R={};
+R.identite=(it,q)=>{
+  const e=ENT[it.ref.id];
+  $('#main').innerHTML=`<div class="card">${head(it,q)}<span class="tag">${esc(e.groupe)}</span><div class="big">${esc(e.nom)}</div><p class="mut">Siège / terrain et signes clés ?</p><div id="back"></div><button class="b acc" id="sh">Afficher</button></div>`;
+  $('#sh').onclick=()=>{$('#sh').remove();$('#back').innerHTML=`<div class="q">Siège / terrain</div><div>${esc(e.siege)}</div><div class="q">Signes clés</div>${ul(e.cle)}${e.plus?`<div class="small mut">${ul(e.plus)}</div>`:''}${e.figs.map(k=>figHTML(k)+legHTML(k)).join('')}`+gradeBtns()};
+};
+function runTree(it,q,maxSteps){
+  const s=it.ref;const a=ARB[s.arbre];const path=s.chemin.map(x=>x.split(':'));
+  let step=0,errors=0;
+  const figK=s.fig?it.chap+'/'+s.fig:null;
+  $('#main').innerHTML=`<div class="card">${head(it,q)}<div class="q" style="margin-top:0">${esc(a.titre)}</div><p>${esc(s.enonce)}</p>${figK&&it.type==='dm'?figHTML(figK):''}<div id="tr"></div></div>`;
+  const total=Math.min(maxSteps,path.length);
+  function node(){
+    const [nid,good]=path[step];const n=a.noeuds[nid];
+    const box=document.createElement('div');box.className='step';
+    box.innerHTML=`<div class="q">${esc(n.q)}</div>`+n.options.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o.l)}</button>`).join('');
+    $('#tr').appendChild(box);
+    box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      const o=n.options[+b.dataset.i];
+      box.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(n.options[+x.dataset.i].l===good)x.classList.add('good')});
+      if(o.l!==good){b.classList.add('bad');errors++}
+      step++;
+      if(step<total){node()}else{finish(n.options.find(x=>x.l===good))}
+    });
+    box.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+  function finish(lastOpt){
+    const end=document.createElement('div');
+    let html='';
+    if(lastOpt&&lastOpt.leaf){const e=ENT[lastOpt.leaf];html+=`<div class="q">→ ${esc(e.nom)}</div><button class="b" onclick="showFiche('${e.id}')">Voir la fiche</button>`}
+    else html+=`<p class="mut small">Niveau 1 : seule la première question est demandée.</p>`;
+    html+=`<p class="${errors?'lock':''}">${errors?errors+' erreur(s) : compté comme raté.':'Sans erreur : compté comme su.'}</p><button class="b acc" id="nx">Suivant</button>`;
+    end.innerHTML=html;$('#tr').appendChild(end);
+    $('#nx').onclick=()=>answer(errors===0);
+    end.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+  node();
+}
+R.dm1=(it,q)=>runTree(it,q,1);
+R.dm=(it,q)=>runTree(it,q,99);
+R.cas=(it,q)=>{
+  const c=it.ref;const k=it.chap+'/'+c.fig;let i=0;
+  $('#main').innerHTML=`<div class="card">${head(it,q)}<p class="mut small">${esc(c.contexte)}</p>${figHTML(k)}<div id="st"></div><button class="b acc" id="sh">Afficher</button></div>`;
+  const st=$('#st');
+  const ask=()=>{const d=document.createElement('div');d.className='step';d.innerHTML=`<div class="q">${esc(c.etapes[i].q)}</div><div class="ans" hidden>${esc(c.etapes[i].r)}</div>`;st.appendChild(d)};
+  ask();
+  $('#sh').onclick=()=>{
+    st.lastChild.querySelector('.ans').hidden=false;i++;
+    if(i<c.etapes.length){ask()}else{$('#sh').remove();const g=document.createElement('div');g.innerHTML=legHTML(k)+gradeBtns();st.after(g)}
+  };
+};
+function pairTitle(p){return p.titre||`${ENT[p.a].nom} vs ${ENT[p.b].nom}`}
+R.paire=(it,q)=>{
+  const p=it.ref;
+  $('#main').innerHTML=`<div class="card">${head(it,q)}<div class="big">${esc(pairTitle(p))}</div><p class="mut">Qu'est-ce qui les distingue ?</p><div id="back"></div><button class="b acc" id="sh">Afficher</button></div>`;
+  $('#sh').onclick=()=>{$('#sh').remove();$('#back').innerHTML=pairTable(p)+gradeBtns()};
+};
+function pairTable(p){
+  const [na,nb]=p.titre?p.titre.split(' vs '):[ENT[p.a].nom,ENT[p.b].nom];
+  return `<table><tr><th></th><th>${esc(na)}</th><th>${esc(nb)}</th></tr>${p.criteres.map(r=>`<tr><th>${esc(r[0])}</th><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</table>`;
+}
+R.diff=(it,q)=>{
+  const d=it.ref;
+  $('#main').innerHTML=`<div class="card">${head(it,q)}<div class="big">${esc(d.signe)}</div><p class="mut">Causes possibles, et ce qui les sépare ?</p><div id="back"></div><button class="b acc" id="sh">Afficher</button></div>`;
+  $('#sh').onclick=()=>{$('#sh').remove();$('#back').innerHTML=diffHTML(d)+gradeBtns()};
+};
+function diffHTML(d){return `<div class="q">Causes</div><ul>${d.causes.map(c=>`<li><a href="#" style="color:var(--acc)" onclick="showFiche('${c}');return false">${esc(ENT[c].nom)}</a></li>`).join('')}</ul><div class="q">Indice</div><div>${esc(d.indice)}</div>`}
+
+/* ---------- Parcourir ---------- */
+function browse(){
+  setHead('Parcourir');
+  $('#main').innerHTML=`<div class="list card">${PACKS.map(p=>p.sections.map(s=>`<a href="#" onclick="browseSec('${p.chapitre}','${s.id}');return false">${esc(s.titre)}<br><small>${esc(p.titre)} · p. ${esc(s.pages)}</small></a>`).join('')).join('')}</div>`;
+}
+function browseSec(ch,sid){
+  const p=PACKS.find(x=>x.chapitre===ch);const s=p.sections.find(x=>x.id===sid);
+  setHead(s.titre);
+  const ents=p.entites.filter(e=>e.section===sid);
+  const groups=[...new Set(ents.map(e=>e.groupe))];
+  let h=groups.map(g=>`<div class="card list"><div class="q" style="margin-top:0">${esc(g)}</div>${ents.filter(e=>e.groupe===g).map(e=>`<a href="#" onclick="showFiche('${e.id}');return false">${esc(e.nom)}</a>`).join('')}</div>`).join('');
+  const arbs=p.arbres.filter(a=>a.section===sid);
+  if(arbs.length)h+=`<div class="card"><div class="q" style="margin-top:0">Démarches</div>${arbs.map(a=>`<details><summary style="padding:8px 0">${esc(a.titre)}</summary>${treeHTML(a,'n0')}</details>`).join('')}</div>`;
+  const pa=p.paires.filter(x=>ENT[x.a].section===sid);
+  if(pa.length)h+=`<div class="card"><div class="q" style="margin-top:0">Paires pièges</div>${pa.map(x=>`<details><summary style="padding:8px 0">${esc(pairTitle(x))}</summary>${pairTable(x)}</details>`).join('')}</div>`;
+  const df=p.differentiels.filter(x=>x.section===sid);
+  if(df.length)h+=`<div class="card"><div class="q" style="margin-top:0">Différentiels</div>${df.map(x=>`<details><summary style="padding:8px 0">${esc(x.signe)}</summary>${diffHTML(x)}</details>`).join('')}</div>`;
+  $('#main').innerHTML=h+`<button class="b" onclick="browse()">Retour</button>`;
+}
+function treeHTML(a,nid){
+  const n=a.noeuds[nid];
+  return `<div class="step"><div class="q">${esc(n.q)}</div><ul>${n.options.map(o=>`<li>${esc(o.l)} ${o.leaf?`→ <a href="#" style="color:var(--acc)" onclick="showFiche('${o.leaf}');return false">${esc(ENT[o.leaf].nom)}</a>`:treeHTML(a,o.next)}</li>`).join('')}</ul></div>`;
+}
+
+/* ---------- Réglages ---------- */
+function settings(){
+  setHead('Réglages');
+  $('#main').innerHTML=`
+  <div class="card"><div class="q" style="margin-top:0">Nouveaux éléments par jour</div><input type="number" id="npd" min="0" max="100" value="${META.newPerDay}"></div>
+  <div class="card"><div class="q" style="margin-top:0">Mode vacances</div><p class="small mut">Pendant une longue pause : chaque jour, seulement les révisions les plus à risque d'être oubliées, sans nouveautés.</p>
+    <label class="sw"><input type="checkbox" id="vac" ${META.vac.on?'checked':''}> Activé</label>
+    <div>Révisions max/jour : <input type="number" id="vacs" min="5" max="60" value="${META.vac.size}"></div></div>
+  <div class="card"><div class="q" style="margin-top:0">Contenus chargés</div>${PACKS.map(p=>`<div class="row" style="align-items:center"><div>${esc(p.titre)}<br><small class="mut">${p.entites.length} entités</small></div><button class="b" style="flex:0 0 110px" onclick="delPack('${p.chapitre}')">Retirer</button></div>`).join('')}
+    <button class="b" onclick="pickFile()">Charger / mettre à jour un contenu</button><p class="small mut">Mettre à jour un contenu garde ta progression.</p></div>
+  <div class="card"><div class="q" style="margin-top:0">Sauvegarde de la progression</div><button class="b" onclick="exportProg()">Exporter</button><button class="b" onclick="importProg()">Importer</button></div>
+  <div class="card"><div class="q" style="margin-top:0">Quoi de neuf (v${VERSION})</div>${ul(NOUVEAUTES)}</div>
+  <button class="b acc" onclick="saveSettings()">Enregistrer</button>`;
+}
+async function saveSettings(){
+  META.newPerDay=Math.max(0,Math.min(100,+$('#npd').value||0));
+  META.vac.on=$('#vac').checked;META.vac.size=Math.max(5,Math.min(60,+$('#vacs').value||15));
+  await save();toast('Enregistré');home();
+}
+async function delPack(ch){if(!confirm('Retirer ce contenu ? La progression est conservée.'))return;await packDel(ch);PACKS=PACKS.filter(p=>p.chapitre!==ch);index();settings()}
+let fileMode='pack';
+function pickFile(){fileMode='pack';$('#file').value='';$('#file').click()}
+function importProg(){fileMode='prog';$('#file').value='';$('#file').click()}
+$('#file').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  let data;try{data=JSON.parse(await f.text())}catch(_){toast('Fichier illisible');return}
+  if(fileMode==='prog'){
+    if(!data.srs||!data.meta){toast("Ce n'est pas une sauvegarde");return}
+    SRS=data.srs;META=Object.assign({},DEF_META,data.meta);await save();toast('Progression importée');home();return;
+  }
+  if(!data.chapitre||!data.entites){toast("Ce n'est pas un contenu Core Radio");return}
+  await packPut(data);PACKS=(await packsAll()).sort((a,b)=>a.ordre-b.ordre);index();toast(data.titre+' chargé');home();
+};
+function exportProg(){
+  const b=new Blob([JSON.stringify({srs:SRS,meta:META,date:new Date().toISOString()})],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='coreradio_progression_'+new Date().toISOString().slice(0,10)+'.json';a.click();
+}
+
+/* ---------- démarrage ---------- */
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+load().then(home).catch(e=>{$('#main').innerHTML='<div class="card">Erreur de stockage : '+esc(e)+'</div>'});
+</script>
+</body>
+</html>
